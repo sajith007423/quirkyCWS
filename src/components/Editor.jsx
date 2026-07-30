@@ -11,7 +11,8 @@ import ChartBoxViewer from './ChartBoxViewer';
 import CodeBoxViewer from './CodeBoxViewer';
 import CodeBoxEditorModal from './CodeBoxEditorModal';
 
-export default function Editor({ activeCharacter, entries, onSaveEntry, editingEntryId, onClearEditingEntry }) {
+export default function Editor({ activeWorkspace, activeCharacter, entries, onSaveEntry, editingEntryId, onClearEditingEntry }) {
+  const currentWorkspace = activeWorkspace || activeCharacter;
   const [activeTab, setActiveTab] = useState('journal'); // journal, idea, gratitude, affirmation
   const [currentEditingId, setCurrentEditingId] = useState(editingEntryId || null);
   
@@ -178,7 +179,7 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
   }, [editingEntryId, entries, activeTab]);
 
   // Load existing entries in the workspace for linking
-  const workspaceEntries = entries.filter(e => e.characterId === activeCharacter.id);
+  const workspaceEntries = entries.filter(e => (e.workspaceId || e.characterId) === currentWorkspace?.id);
 
   // Close export dropdown when clicking outside
   useEffect(() => {
@@ -1200,7 +1201,8 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
 
     const newEntry = {
       id: existingEntry ? existingEntry.id : `entry-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-      characterId: activeCharacter.id,
+      workspaceId: currentWorkspace?.id,
+      characterId: currentWorkspace?.id,
       type: activeTab,
       title: entryTitle,
       content: entryContent,
@@ -1389,7 +1391,8 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
 
     const newEntry = {
       id: `entry-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-      characterId: activeCharacter.id,
+      workspaceId: currentWorkspace?.id,
+      characterId: currentWorkspace?.id,
       type: activeTab,
       title: newName.trim(),
       content: entryContent,

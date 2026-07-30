@@ -1,20 +1,19 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import confetti from 'canvas-confetti';
 import { 
-  Users, Plus, Menu, BookOpen, Lightbulb, Heart, Compass, 
-  Trash2, X, Sparkles, FolderOpen, ExternalLink, Calendar, CheckSquare,
+  FolderOpen, Plus, Menu, BookOpen, Lightbulb, Heart, Compass, 
+  Trash2, X, Sparkles, ExternalLink, Calendar, CheckSquare,
   AlertTriangle, Cpu, Palette
 } from 'lucide-react';
 
 import {
-  loadCharacters, saveCharacters,
-  loadActiveCharacterId, saveActiveCharacterId,
+  loadWorkspaces, saveWorkspaces,
+  loadActiveWorkspaceId, saveActiveWorkspaceId,
   loadEntries, saveEntries
 } from './utils/storage';
 
 import Editor from './components/Editor';
 import GraphView from './components/GraphView';
-import SelectCharacter from './components/SelectCharacter';
+import SelectWorkspace from './components/SelectWorkspace';
 import AiLobby from './components/AiLobby';
 
 export default function App() {
@@ -46,31 +45,30 @@ export default function App() {
   ];
 
   // Database states
-  const [characters, setCharacters] = useState([]);
-  const [activeCharacterId, setActiveCharacterId] = useState('');
+  const [workspaces, setWorkspaces] = useState([]);
+  const [activeWorkspaceId, setActiveWorkspaceId] = useState('');
   const [entries, setEntries] = useState([]);
 
   // UI state
-  const [activeTab, setActiveTab] = useState('select-character'); // select-character, write, graph, journal-list, idea-list, gratitude-list, affirmation-list
+  const [activeTab, setActiveTab] = useState('workspaces'); // workspaces, write, graph, journal-list, idea-list, gratitude-list, affirmation-list
   const [selectedNode, setSelectedNode] = useState(null); // Node clicked from the Graph for previewing
   const [editingEntryId, setEditingEntryId] = useState(null); // Existing note being loaded on Canvas Editor
   const [themeId, setThemeId] = useState(() => localStorage.getItem('kinetic_app_theme') || 'light');
 
-  // Mobile Drawer toggles
+  // Mobile Drawer toggle
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [companionOpen, setCompanionOpen] = useState(false);
   
-  // Custom Workspace Delete Confirmation State
+  // Workspace Delete Confirmation State
   const [deleteConfirmationId, setDeleteConfirmationId] = useState(null);
 
   // Load database on mount
   useEffect(() => {
-    const loadedChars = loadCharacters();
-    const loadedActiveId = loadActiveCharacterId();
+    const loadedWorkspaces = loadWorkspaces();
+    const loadedActiveId = loadActiveWorkspaceId();
     const loadedEntries = loadEntries();
     
-    setCharacters(loadedChars);
-    setActiveCharacterId(loadedActiveId);
+    setWorkspaces(loadedWorkspaces);
+    setActiveWorkspaceId(loadedActiveId);
     setEntries(loadedEntries);
   }, []);
 
@@ -79,27 +77,27 @@ export default function App() {
     document.documentElement.dataset.theme = themeId;
   }, [themeId]);
 
-  // Sync active character CSS variables on change
-  const activeCharacter = useMemo(() => {
-    if (!activeCharacterId || characters.length === 0) return null;
-    return characters.find(c => c.id === activeCharacterId) || characters[0];
-  }, [characters, activeCharacterId]);
+  // Sync active workspace CSS variables on change
+  const activeWorkspace = useMemo(() => {
+    if (!activeWorkspaceId || workspaces.length === 0) return null;
+    return workspaces.find(w => w.id === activeWorkspaceId) || workspaces[0];
+  }, [workspaces, activeWorkspaceId]);
 
   useEffect(() => {
-    if (activeCharacter) {
+    if (activeWorkspace) {
       const root = document.documentElement;
-      root.style.setProperty('--accent-color', activeCharacter.color);
-      root.style.setProperty('--border-active', `${activeCharacter.color}66`);
+      root.style.setProperty('--accent-color', activeWorkspace.color);
+      root.style.setProperty('--border-active', `${activeWorkspace.color}66`);
       
       // Calculate RGB equivalent for opacity shadows
-      const hex = activeCharacter.color.replace('#', '');
-      const r = parseInt(hex.substring(0, 2), 16);
-      const g = parseInt(hex.substring(2, 4), 16);
-      const b = parseInt(hex.substring(4, 6), 16);
+      const hex = activeWorkspace.color.replace('#', '');
+      const r = parseInt(hex.substring(0, 2), 16) || 167;
+      const g = parseInt(hex.substring(2, 4), 16) || 139;
+      const b = parseInt(hex.substring(4, 6), 16) || 250;
       root.style.setProperty('--accent-rgb', `${r}, ${g}, ${b}`);
       root.style.setProperty('--accent-glow', `rgba(${r}, ${g}, ${b}, 0.25)`);
     }
-  }, [activeCharacter]);
+  }, [activeWorkspace]);
 
   const renderCanvasSummary = (contentStr) => {
     try {
@@ -139,80 +137,27 @@ export default function App() {
   };
 
   // Handle Workspace Switch
-  const handleSelectCharacter = (id) => {
-    setActiveCharacterId(id);
-    saveActiveCharacterId(id);
+  const handleSelectWorkspace = (id) => {
+    setActiveWorkspaceId(id);
+    saveActiveWorkspaceId(id);
     setSidebarOpen(false);
-    setCompanionOpen(false);
     setSelectedNode(null);
   };
 
-  // Add or update entry, handle XP triggers & Level ups for new entries only
+  // Add or update entry
   const handleSaveEntry = (newEntry) => {
     const existingIndex = entries.findIndex(e => e.id === newEntry.id);
-    const isEditingExistingEntry = existingIndex !== -1;
-    const updatedEntries = isEditingExistingEntry
+    const updatedEntries = existingIndex !== -1
       ? entries.map(e => e.id === newEntry.id ? newEntry : e)
       : [newEntry, ...entries];
 
     setEntries(updatedEntries);
     saveEntries(updatedEntries);
-
-    if (isEditingExistingEntry) {
-      return;
-    }
-
-    // Calculate level metrics before & after entry save
-    const currentCharEntries = entries.filter(e => e.characterId === activeCharacter.id);
-    const beforeCount = currentCharEntries.length;
-    const afterCount = beforeCount + 1;
-
-    // Check if level has upgraded (XP per entry = 10)
-    const getLevel = (count) => {
-      const xp = count * 10;
-      let level = 1;
-      let req = 30;
-      let acc = 0;
-      while (xp >= acc + req) {
-        acc += req;
-        level += 1;
-        req = 30 + (level - 1) * 20;
-      }
-      return level;
-    };
-
-    const levelBefore = getLevel(beforeCount);
-    const levelAfter = getLevel(afterCount);
-
-    if (levelAfter > levelBefore) {
-      // Trigger levels kinetic congrats
-      confetti({
-        particleCount: 150,
-        spread: 80,
-        origin: { y: 0.6 },
-        colors: [activeCharacter.color, '#ffffff', '#fbbf24']
-      });
-
-      // Update characters list state with new level
-      const updatedChars = characters.map(c => {
-        if (c.id === activeCharacter.id) {
-          return {
-            ...c,
-            level: levelAfter,
-            experience: afterCount * 10
-          };
-        }
-        return c;
-      });
-      setCharacters(updatedChars);
-      saveCharacters(updatedChars);
-    }
   };
 
   // Delete Entry
   const handleDeleteEntry = (entryId) => {
     const updatedEntries = entries.filter(e => e.id !== entryId);
-    // Remove links connected to this node
     const cleanedEntries = updatedEntries.map(e => {
       if (e.links) {
         return {
@@ -229,10 +174,10 @@ export default function App() {
   };
 
   // Trigger Delete Confirmation dialog
-  const handleDeleteCharacter = (id, e) => {
-    e.stopPropagation(); // Prevent switching to character workspace before deletion
+  const handleDeleteWorkspace = (id, e) => {
+    e.stopPropagation();
     
-    if (characters.length <= 1) {
+    if (workspaces.length <= 1) {
       alert("You must keep at least one active workspace.");
       return;
     }
@@ -240,66 +185,54 @@ export default function App() {
     setDeleteConfirmationId(id);
   };
 
-  // Perform actual Character Workspace Deletion
-  const executeDeleteCharacter = () => {
+  // Perform actual Workspace Deletion
+  const executeDeleteWorkspace = () => {
     if (!deleteConfirmationId) return;
     const id = deleteConfirmationId;
 
-    const updatedChars = characters.filter(c => c.id !== id);
-    setCharacters(updatedChars);
-    saveCharacters(updatedChars);
+    const updatedWorkspaces = workspaces.filter(w => w.id !== id);
+    setWorkspaces(updatedWorkspaces);
+    saveWorkspaces(updatedWorkspaces);
 
-    // Clean up entries related to this character
-    const updatedEntries = entries.filter(entry => entry.characterId !== id);
+    // Clean up entries related to this workspace (checking both workspaceId and legacy characterId)
+    const updatedEntries = entries.filter(entry => entry.workspaceId !== id && entry.characterId !== id);
     setEntries(updatedEntries);
     saveEntries(updatedEntries);
 
-    // If active character was deleted, switch to the first remaining character
-    if (activeCharacterId === id) {
-      const fallbackId = updatedChars[0].id;
-      setActiveCharacterId(fallbackId);
-      saveActiveCharacterId(fallbackId);
+    // If active workspace was deleted, switch to the first remaining workspace
+    if (activeWorkspaceId === id) {
+      const fallbackId = updatedWorkspaces[0].id;
+      setActiveWorkspaceId(fallbackId);
+      saveActiveWorkspaceId(fallbackId);
     }
 
     setDeleteConfirmationId(null);
   };
 
-  // Create Custom Character Workspace
-  const handleCreateCharacterData = (charData) => {
-    const baseDialogues = {
-      welcome: `Welcome to our new mental sanctuary! Let's cultivate growth.`,
-      journal: `A powerful reflection logged. You are mapping your mind.`,
-      idea: `An outstanding idea! Documenting it preserves the spark.`,
-      gratitude: `Appreciating this detail fills our workspace with positivity.`,
-      affirmation: `Recite and reflect. This belief builds your character.`,
-      levelUp: `Level Up! Our workspace is stronger, wiser, and more focused!`
+  // Create Workspace
+  const handleCreateWorkspaceData = (wsData) => {
+    const newWs = {
+      id: `ws-${Date.now()}`,
+      name: wsData.name,
+      description: wsData.description,
+      color: wsData.color,
+      accentColor: wsData.color,
+      avatar: wsData.avatar
     };
 
-    const newChar = {
-      id: `char-${Date.now()}`,
-      name: charData.name,
-      description: charData.description,
-      level: 1,
-      experience: 0,
-      color: charData.color,
-      accentColor: charData.color,
-      avatar: charData.avatar,
-      dialogues: baseDialogues
-    };
-
-    const updatedChars = [...characters, newChar];
-    setCharacters(updatedChars);
-    saveCharacters(updatedChars);
-    setActiveCharacterId(newChar.id);
-    saveActiveCharacterId(newChar.id);
+    const updatedWorkspaces = [...workspaces, newWs];
+    setWorkspaces(updatedWorkspaces);
+    saveWorkspaces(updatedWorkspaces);
+    setActiveWorkspaceId(newWs.id);
+    saveActiveWorkspaceId(newWs.id);
     setActiveTab('write'); // switch to editor automatically
   };
 
-  // Filter entries specific to the selected workspace character
-  const characterEntries = useMemo(() => {
-    if (!activeCharacter) return [];
-    return entries.filter(e => e.characterId === activeCharacter.id);
-  }, [entries, activeCharacter]);
+  // Filter entries specific to the selected workspace
+  const workspaceEntries = useMemo(() => {
+    if (!activeWorkspace) return [];
+    return entries.filter(e => (e.workspaceId || e.characterId) === activeWorkspace.id);
+  }, [entries, activeWorkspace]);
 
   // Node selected from GraphView mapping
   const handleSelectNode = (node) => {
@@ -309,7 +242,7 @@ export default function App() {
     }
   };
 
-  if (!activeCharacter) {
+  if (!activeWorkspace) {
     return (
       <div className="flex items-center justify-center h-screen w-screen bg-[#090d16] font-display">
         <div className="text-center flex flex-col items-center gap-4">
@@ -348,25 +281,25 @@ export default function App() {
       {/* Sidebar Section */}
       <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
         
-        {/* Active Character Profile Header */}
+        {/* Active Workspace Header */}
         <div className="flex flex-col gap-3 mb-6 pb-4 border-b border-slate-200/50">
           <h2 className="font-display font-bold text-[10px] text-slate-500 uppercase tracking-widest">
             Active Workspace
           </h2>
           <div
-            onClick={() => { setActiveTab('select-character'); setSidebarOpen(false); }}
+            onClick={() => { setActiveTab('workspaces'); setSidebarOpen(false); }}
             className="character-pill active flex items-center justify-between"
             style={{ 
-              '--accent-color': activeCharacter.color,
-              '--accent-rgb': activeCharacter.color
+              '--accent-color': activeWorkspace.color,
+              '--accent-rgb': activeWorkspace.color
             }}
-            title="Switch Workspace Companion"
+            title="Switch Workspace"
           >
             <div className="flex items-center gap-3">
-              <span className="text-2xl animate-float">{activeCharacter.avatar}</span>
+              <span className="text-2xl animate-float">{activeWorkspace.avatar || '📁'}</span>
               <div className="min-w-0 text-left">
-                <p className="font-display font-bold text-xs tracking-wider text-slate-800 truncate">{activeCharacter.name}</p>
-                <p className="text-[10px] text-slate-500 capitalize font-medium">GemSKW Persona</p>
+                <p className="font-display font-bold text-xs tracking-wider text-slate-800 truncate">{activeWorkspace.name}</p>
+                <p className="text-[10px] text-slate-500 capitalize font-medium">GemSKW Workspace</p>
               </div>
             </div>
             <span className="text-[10px] text-indigo-600 font-display font-bold hover:underline">Change</span>
@@ -378,11 +311,11 @@ export default function App() {
           <h4 className="text-[10px] font-display font-semibold text-slate-555 uppercase tracking-widest mb-1.5">Workspace views</h4>
           
           <button
-            onClick={() => { setActiveTab('select-character'); setSidebarOpen(false); }}
-            className={`sidebar-nav-btn ${activeTab === 'select-character' ? 'active-nav' : ''}`}
+            onClick={() => { setActiveTab('workspaces'); setSidebarOpen(false); }}
+            className={`sidebar-nav-btn ${activeTab === 'workspaces' ? 'active-nav' : ''}`}
           >
-            <Users className="w-4 h-4" />
-            Workspace Personas
+            <FolderOpen className="w-4 h-4" />
+            Workspaces
           </button>
 
           <button
@@ -423,10 +356,10 @@ export default function App() {
           <h4 className="text-[10px] font-display font-semibold text-slate-555 uppercase tracking-widest mb-1.5">Workspace Entries</h4>
           
           {[
-            { id: 'journal-list', label: 'Journals', icon: BookOpen, colorClass: 'text-emerald-500', count: characterEntries.filter(e => e.type === 'journal').length },
-            { id: 'idea-list', label: 'Ideas', icon: Lightbulb, colorClass: 'text-amber-500', count: characterEntries.filter(e => e.type === 'idea').length },
-            { id: 'gratitude-list', label: 'Gratitudes', icon: Heart, colorClass: 'text-rose-500', count: characterEntries.filter(e => e.type === 'gratitude').length },
-            { id: 'affirmation-list', label: 'Affirmations', icon: Compass, colorClass: 'text-cyan-500', count: characterEntries.filter(e => e.type === 'affirmation').length }
+            { id: 'journal-list', label: 'Journals', icon: BookOpen, colorClass: 'text-emerald-500', count: workspaceEntries.filter(e => e.type === 'journal').length },
+            { id: 'idea-list', label: 'Ideas', icon: Lightbulb, colorClass: 'text-amber-500', count: workspaceEntries.filter(e => e.type === 'idea').length },
+            { id: 'gratitude-list', label: 'Gratitudes', icon: Heart, colorClass: 'text-rose-500', count: workspaceEntries.filter(e => e.type === 'gratitude').length },
+            { id: 'affirmation-list', label: 'Affirmations', icon: Compass, colorClass: 'text-cyan-500', count: workspaceEntries.filter(e => e.type === 'affirmation').length }
           ].map((cat) => {
             const Icon = cat.icon;
             return (
@@ -449,21 +382,22 @@ export default function App() {
       {/* Main Content Pane */}
       <main className="main-content">
         
-        {/* Select Workspace Character Screen */}
-        {activeTab === 'select-character' && (
-          <SelectCharacter
-            characters={characters}
-            activeCharacterId={activeCharacterId}
-            onSelect={handleSelectCharacter}
-            onDelete={handleDeleteCharacter}
-            onCreateCharacter={handleCreateCharacterData}
+        {/* Select Workspace Screen */}
+        {(activeTab === 'workspaces' || activeTab === 'select-character') && (
+          <SelectWorkspace
+            workspaces={workspaces}
+            activeWorkspaceId={activeWorkspaceId}
+            onSelect={handleSelectWorkspace}
+            onDelete={handleDeleteWorkspace}
+            onCreateWorkspace={handleCreateWorkspaceData}
           />
         )}
 
         {/* Editor Screen — Kept mounted in DOM to persist open canvas session across workspace view switches */}
         <div style={{ display: activeTab === 'write' ? 'block' : 'none', width: '100%', height: '100%' }}>
           <Editor 
-            activeCharacter={activeCharacter}
+            activeWorkspace={activeWorkspace}
+            activeCharacter={activeWorkspace}
             entries={entries}
             onSaveEntry={handleSaveEntry}
             editingEntryId={editingEntryId}
@@ -474,7 +408,8 @@ export default function App() {
         {/* Graph Screen */}
         {activeTab === 'graph' && (
           <GraphView
-            activeCharacter={activeCharacter}
+            activeWorkspace={activeWorkspace}
+            activeCharacter={activeWorkspace}
             entries={entries}
             onSelectNode={handleSelectNode}
             onUpdateEntries={(updatedEntries) => {
@@ -557,7 +492,7 @@ export default function App() {
                   {activeTab.replace('-list', 's')} Log
                 </h2>
                 <p className="text-xs text-slate-400 mt-1">
-                  Browse and manage logs for this specific archetype space.
+                  Browse and manage logs for this workspace.
                 </p>
               </div>
               <button
@@ -570,12 +505,12 @@ export default function App() {
 
             {/* List items */}
             <div className="flex flex-col gap-4">
-              {characterEntries.filter(e => e.type === activeTab.replace('-list', '')).length === 0 ? (
+              {workspaceEntries.filter(e => e.type === activeTab.replace('-list', '')).length === 0 ? (
                 <div className="text-center py-12 glass-panel bg-slate-900/10 border-dashed rounded-xl">
                   <p className="text-sm text-slate-500 font-display">No entries recorded in this category yet.</p>
                 </div>
               ) : (
-                characterEntries
+                workspaceEntries
                   .filter(e => e.type === activeTab.replace('-list', ''))
                   .map((entry) => (
                     <div key={entry.id} className="glass-panel p-5 rounded-xl bg-slate-900/20 flex flex-col gap-3 relative animate-fadeIn">
@@ -631,7 +566,6 @@ export default function App() {
         )}
       </main>
 
-
       {/* Workspace Deletion Warning Modal */}
       {deleteConfirmationId && (
         <div className="modal-overlay">
@@ -646,7 +580,7 @@ export default function App() {
             <div className="flex flex-col gap-1.5 mt-2">
               <h3 className="font-display font-bold text-lg text-slate-800">Delete Workspace?</h3>
               <p className="text-xs text-slate-500 leading-relaxed px-2">
-                Are you sure you want to delete <strong>{characters.find(c => c.id === deleteConfirmationId)?.name}</strong>? This action is permanent and will delete all associated journals, ideas, gratitude lists, and affirmations.
+                Are you sure you want to delete <strong>{workspaces.find(w => w.id === deleteConfirmationId)?.name}</strong>? This action is permanent and will delete all associated journals, ideas, gratitude lists, and affirmations.
               </p>
             </div>
 
@@ -660,7 +594,7 @@ export default function App() {
               </button>
               <button
                 type="button"
-                onClick={executeDeleteCharacter}
+                onClick={executeDeleteWorkspace}
                 className="liquid-pill flex-1 py-2.5 text-xs font-semibold text-white"
                 style={{ 
                   background: 'linear-gradient(180deg, #f43f5e 0%, #be123c 100%)',

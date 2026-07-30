@@ -1,86 +1,94 @@
 const KEYS = {
-  CHARACTERS: 'gemskw_workspace_personas',
-  ACTIVE_CHARACTER_ID: 'gemskw_active_persona_id',
+  WORKSPACES: 'gemskw_workspaces',
+  ACTIVE_WORKSPACE_ID: 'gemskw_active_workspace_id',
+  LEGACY_CHARACTERS: 'gemskw_workspace_personas',
+  LEGACY_ACTIVE_CHARACTER_ID: 'gemskw_active_persona_id',
   ENTRIES: 'gemskw_entries',
   LINKS: 'gemskw_links',
 };
 
-const DEFAULT_CHARACTERS = [
+const DEFAULT_WORKSPACES = [
   {
-    id: 'char-1',
-    name: 'Sage Workspace',
-    description: 'Focused on clarity, research, wisdom, and deep reflection.',
+    id: 'ws-1',
+    name: 'Main Workspace',
+    description: 'General workspace for structured thoughts, research, and deep reflection.',
     color: '#a78bfa', // Violet/Purple
     accentColor: '#c084fc',
     bgGradient: 'from-violet-950 to-slate-950',
-    avatar: '🧘',
-    dialogues: {
-      welcome: "Welcome to GemSKW. Let us structure your thoughts with clarity today.",
-      journal: "Every reflection is a step towards structured understanding.",
-      idea: "A seed of thought has been planted. Nurture it on the spatial canvas.",
-      gratitude: "Appreciating the small details brings immense peace.",
-      affirmation: "Your mind is calm, your workspace path is clear."
-    }
+    avatar: '📁'
   },
   {
-    id: 'char-2',
-    name: 'Creator Workspace',
-    description: 'Focused on dynamic ideas, visual presentations, and brainstorming.',
+    id: 'ws-2',
+    name: 'Creative Studio',
+    description: 'Focused on dynamic ideas, visual presentations, and canvas layouts.',
     color: '#fbbf24', // Amber
     accentColor: '#fcd34d',
     bgGradient: 'from-amber-950 to-slate-950',
-    avatar: '🎨',
-    dialogues: {
-      welcome: "Ready to design something extraordinary? Let's build your presentation deck!",
-      journal: "Documenting our journey sparks future spatial creations.",
-      idea: "Incredible! This spark can evolve into a full spatial document.",
-      gratitude: "Being thankful opens up space for creative abundance.",
-      affirmation: "Creation flows through your GemSKW canvas effortlessly."
-    }
+    avatar: '🎨'
   },
   {
-    id: 'char-3',
-    name: 'Warrior Workspace',
-    description: 'Focused on execution resolve, daily progress, and strategy.',
+    id: 'ws-3',
+    name: 'Projects & Strategy',
+    description: 'Focused on strategy, project planning, execution, and daily notes.',
     color: '#f43f5e', // Rose
     accentColor: '#fb7185',
     bgGradient: 'from-rose-950 to-slate-950',
-    avatar: '⚡',
-    dialogues: {
-      welcome: "Stand focused. Today we drive strategies into execution.",
-      journal: "Reviewing history strengthens our strategic resolve.",
-      idea: "A strategy takes shape. Turn it into spatial action.",
-      gratitude: "Grateful minds build unbreakable focus.",
-      affirmation: "You are stronger than any obstacle. Keep executing."
-    }
+    avatar: '⚡'
   }
 ];
 
-export const loadCharacters = () => {
-  const data = localStorage.getItem(KEYS.CHARACTERS);
+export const loadWorkspaces = () => {
+  let data = localStorage.getItem(KEYS.WORKSPACES);
   if (!data) {
-    localStorage.setItem(KEYS.CHARACTERS, JSON.stringify(DEFAULT_CHARACTERS));
-    return DEFAULT_CHARACTERS;
+    const legacyData = localStorage.getItem(KEYS.LEGACY_CHARACTERS);
+    if (legacyData) {
+      data = legacyData;
+    }
   }
-  return JSON.parse(data);
+
+  if (!data) {
+    localStorage.setItem(KEYS.WORKSPACES, JSON.stringify(DEFAULT_WORKSPACES));
+    return DEFAULT_WORKSPACES;
+  }
+
+  try {
+    const parsed = JSON.parse(data);
+    const cleaned = parsed.map(ws => {
+      const { dialogues, level, experience, ...rest } = ws;
+      return rest;
+    });
+    return cleaned;
+  } catch (e) {
+    return DEFAULT_WORKSPACES;
+  }
 };
 
-export const saveCharacters = (characters) => {
-  localStorage.setItem(KEYS.CHARACTERS, JSON.stringify(characters));
+export const saveWorkspaces = (workspaces) => {
+  localStorage.setItem(KEYS.WORKSPACES, JSON.stringify(workspaces));
 };
 
-export const loadActiveCharacterId = () => {
-  const id = localStorage.getItem(KEYS.ACTIVE_CHARACTER_ID);
+export const loadActiveWorkspaceId = () => {
+  let id = localStorage.getItem(KEYS.ACTIVE_WORKSPACE_ID);
   if (!id) {
-    localStorage.setItem(KEYS.ACTIVE_CHARACTER_ID, DEFAULT_CHARACTERS[0].id);
-    return DEFAULT_CHARACTERS[0].id;
+    id = localStorage.getItem(KEYS.LEGACY_ACTIVE_CHARACTER_ID);
+  }
+  if (!id) {
+    const workspaces = loadWorkspaces();
+    id = workspaces[0]?.id || DEFAULT_WORKSPACES[0].id;
+    localStorage.setItem(KEYS.ACTIVE_WORKSPACE_ID, id);
   }
   return id;
 };
 
-export const saveActiveCharacterId = (id) => {
-  localStorage.setItem(KEYS.ACTIVE_CHARACTER_ID, id);
+export const saveActiveWorkspaceId = (id) => {
+  localStorage.setItem(KEYS.ACTIVE_WORKSPACE_ID, id);
 };
+
+// Aliased exports for backward compatibility
+export const loadCharacters = loadWorkspaces;
+export const saveCharacters = saveWorkspaces;
+export const loadActiveCharacterId = loadActiveWorkspaceId;
+export const saveActiveCharacterId = saveActiveWorkspaceId;
 
 export const loadEntries = () => {
   const data = localStorage.getItem(KEYS.ENTRIES);

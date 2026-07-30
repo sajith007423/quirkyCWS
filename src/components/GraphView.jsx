@@ -26,7 +26,8 @@ const drawRoundRect = (ctx, x, y, width, height, radius) => {
   ctx.fill();
 };
 
-export default function GraphView({ activeCharacter, entries, onSelectNode, onUpdateEntries, onDeleteEntry, onNavigateAiLobby, onNavigateEditor }) {
+export default function GraphView({ activeWorkspace, activeCharacter, entries, onSelectNode, onUpdateEntries, onDeleteEntry, onNavigateAiLobby, onNavigateEditor }) {
+  const currentWorkspace = activeWorkspace || activeCharacter;
   const canvasRef = useRef(null);
   const containerRef = useRef(null);
   const simulationRef = useRef(null);
@@ -440,7 +441,7 @@ export default function GraphView({ activeCharacter, entries, onSelectNode, onUp
 
   // Build Graph Nodes & Links
   useEffect(() => {
-    const charEntries = entries.filter(e => e.characterId === activeCharacter.id);
+    const charEntries = entries.filter(e => (e.workspaceId || e.characterId) === currentWorkspace?.id);
     
     // Saved positions map
     let savedPositionsMap = new Map();

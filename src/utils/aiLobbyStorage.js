@@ -41,7 +41,7 @@ const DEFAULT_AI_CONFIG = {
         { id: 'gpt-4o', name: 'GPT-4o (High Reasoning)' },
         { id: 'o3-mini', name: 'o3-mini (Reasoning Model)' }
       ],
-      features: ['Content Generation', 'Graph Analysis', 'Companion Dialogue']
+      features: ['Content Generation', 'Graph Analysis', 'Workspace Insights']
     },
     gemini: {
       id: 'gemini',
