@@ -2458,7 +2458,7 @@ body.canvas-show-active .canvas-show-overlay {
 }
 
 body.canvas-show-active .canvas-show-board {
-  padding: 40px 60px !important;
+  padding: 0 !important;
   width: 100% !important;
   max-width: 100% !important;
   margin: 0 !important;

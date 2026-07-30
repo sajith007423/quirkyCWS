@@ -1441,25 +1441,20 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
       if (y + h > maxY) maxY = y + h;
     });
 
-    const contentWidth = maxX - minX;
-    const contentHeight = maxY - minY;
+    // Bounding box of all elements on canvas
+    const contentCenterX = (minX + maxX) / 2;
+    const contentCenterY = (minY + maxY) / 2;
 
     const screenWidth = typeof window !== 'undefined' ? window.innerWidth : 1200;
     const screenHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
 
-    // Center horizontally relative to screen width
-    const targetCenterX = screenWidth / 2;
-    const contentCenterX = minX + contentWidth / 2;
-    const offsetX = targetCenterX - contentCenterX;
-
-    // Center vertically relative to screen height
-    const targetCenterY = screenHeight / 2;
-    const contentCenterY = minY + contentHeight / 2;
-    const offsetY = targetCenterY - contentCenterY;
+    // Shift entire composition so its bounding center aligns with screen center
+    const offsetX = (screenWidth / 2) - contentCenterX;
+    const offsetY = (screenHeight / 2) - contentCenterY;
 
     return {
       x: Math.round(offsetX),
-      y: Math.max(80, Math.round(offsetY))
+      y: Math.max(60, Math.round(offsetY))
     };
   }, [elements, isCanvasShowOpen]);
 
