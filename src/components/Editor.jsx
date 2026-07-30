@@ -4,11 +4,12 @@ import {
   Bold, Italic, Underline, Strikethrough, AlignLeft, AlignCenter, 
   AlignRight, AlignJustify, List, ListOrdered, Palette, Eraser, 
   Type, Download, ChevronDown, Check, FileText, FileSpreadsheet, FileCode,
-  Trash2, Image as ImageIcon, Save, Square, Circle, Triangle, ArrowRight, FolderOpen, Edit3, Globe2, Box, Maximize2, Sparkles, BarChart2, PieChart, TrendingUp
+  Trash2, Image as ImageIcon, Save, Square, Circle, Triangle, ArrowRight, FolderOpen, Edit3, Globe2, Box, Maximize2, Sparkles, BarChart2, PieChart, TrendingUp, Code2
 } from 'lucide-react';
 import Pocket3DBox from './Pocket3DBox';
 import ChartBoxViewer from './ChartBoxViewer';
 import ChartEditorModal from './ChartEditorModal';
+import CodeBoxViewer from './CodeBoxViewer';
 
 export default function Editor({ activeCharacter, entries, onSaveEntry, editingEntryId, onClearEditingEntry }) {
   const [activeTab, setActiveTab] = useState('journal'); // journal, idea, gratitude, affirmation
@@ -570,6 +571,29 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
       rotation: 0
     };
 
+    setElements(prev => {
+      const next = [...prev, newEl];
+      pushHistory(next);
+      return next;
+    });
+    setActiveElementId(newEl.id);
+  };
+
+  const handleAddCodeBox = () => {
+    const newEl = {
+      id: `el-code-${Date.now()}`,
+      type: 'codebox',
+      content: {
+        language: 'javascript',
+        code: '// Live Code Playground\nconst items = ["Spatial Canvas", "Interactive Decks", "Data Charts", "Code Box"];\nitems.forEach((item, index) => {\n  console.log(`${index + 1}. ${item}`);\n});',
+        output: ''
+      },
+      x: 150,
+      y: 150,
+      w: 380,
+      h: 280,
+      rotation: 0
+    };
     setElements(prev => {
       const next = [...prev, newEl];
       pushHistory(next);
@@ -1546,6 +1570,11 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
             element={el}
             isSelected={false}
           />
+        ) : el.type === 'codebox' ? (
+          <CodeBoxViewer
+            element={el}
+            isSelected={false}
+          />
         ) : (
           <div className="spatial-shape-container">
             <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style={{ pointerEvents: 'none' }}>
@@ -1858,6 +1887,14 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
                           element={el}
                           isSelected={isSelected}
                           onEditData={() => handleOpenChartEditor(el)}
+                        />
+                      ) : el.type === 'codebox' ? (
+                        <CodeBoxViewer
+                          element={el}
+                          isSelected={isSelected}
+                          onUpdateContent={(updatedContent) => {
+                            setElements(prev => prev.map(item => item.id === el.id ? { ...item, content: updatedContent } : item));
+                          }}
                         />
                       ) : (
                         <div 
@@ -2266,6 +2303,7 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
               <button type="button" onClick={handleAdd3DBox} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><Box style={{ width: '11px', height: '11px' }} /> Add 3D Box</button>
               <button type="button" onClick={handleAddPdfBox} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><FileText style={{ width: '11px', height: '11px' }} /> Add PDF Box</button>
               <button type="button" onClick={() => handleAddChartBox('bar')} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><BarChart2 style={{ width: '11px', height: '11px' }} /> Add Chart</button>
+              <button type="button" onClick={handleAddCodeBox} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><Code2 style={{ width: '11px', height: '11px' }} /> Add Code Box</button>
             </div>
             <div className="canvas-shapes-box">
               <span style={{ fontSize: '9px', fontWeight: 700, color: 'var(--ui-label)', textTransform: 'uppercase', letterSpacing: '0.1em', display: 'block', marginBottom: '5px' }}>Shapes</span>
