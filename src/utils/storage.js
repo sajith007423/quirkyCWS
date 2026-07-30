@@ -1,66 +1,57 @@
 const KEYS = {
-  CHARACTERS: 'kinetic_companion_characters',
-  ACTIVE_CHARACTER_ID: 'kinetic_companion_active_char_id',
-  ENTRIES: 'kinetic_companion_entries',
-  LINKS: 'kinetic_companion_links',
+  CHARACTERS: 'gemskw_workspace_personas',
+  ACTIVE_CHARACTER_ID: 'gemskw_active_persona_id',
+  ENTRIES: 'gemskw_entries',
+  LINKS: 'gemskw_links',
 };
 
 const DEFAULT_CHARACTERS = [
   {
     id: 'char-1',
-    name: 'The Sage',
-    description: 'Focused on clarity, wisdom, and deep reflection.',
-    level: 1,
-    experience: 0,
+    name: 'Sage Workspace',
+    description: 'Focused on clarity, research, wisdom, and deep reflection.',
     color: '#a78bfa', // Violet/Purple
     accentColor: '#c084fc',
     bgGradient: 'from-violet-950 to-slate-950',
     avatar: '🧘',
     dialogues: {
-      welcome: "Peace be with you, traveler. Let us look inward today.",
-      journal: "Every reflection is a step towards self-understanding.",
-      idea: "A seed of thought has been planted. Nurture it.",
+      welcome: "Welcome to GemSKW. Let us structure your thoughts with clarity today.",
+      journal: "Every reflection is a step towards structured understanding.",
+      idea: "A seed of thought has been planted. Nurture it on the spatial canvas.",
       gratitude: "Appreciating the small details brings immense peace.",
-      affirmation: "Your mind is calm, your path is clear.",
-      levelUp: "Our understanding deepens. Wisdom flows like a steady river."
+      affirmation: "Your mind is calm, your workspace path is clear."
     }
   },
   {
     id: 'char-2',
-    name: 'The Creator',
-    description: 'Focused on ideas, expression, and dynamic brainstorms.',
-    level: 1,
-    experience: 0,
+    name: 'Creator Workspace',
+    description: 'Focused on dynamic ideas, visual presentations, and brainstorming.',
     color: '#fbbf24', // Amber
     accentColor: '#fcd34d',
     bgGradient: 'from-amber-950 to-slate-950',
     avatar: '🎨',
     dialogues: {
-      welcome: "Ready to make something beautiful? Let's brainstorm!",
-      journal: "Documenting our journey sparks future creations.",
-      idea: "Incredible! This spark could become a wildfire of innovation.",
-      gratitude: "Being thankful opens up space for abundance.",
-      affirmation: "Creation flows through you effortlessly.",
-      levelUp: "Level Up! Our creative landscape is expanding!"
+      welcome: "Ready to design something extraordinary? Let's build your presentation deck!",
+      journal: "Documenting our journey sparks future spatial creations.",
+      idea: "Incredible! This spark can evolve into a full spatial document.",
+      gratitude: "Being thankful opens up space for creative abundance.",
+      affirmation: "Creation flows through your GemSKW canvas effortlessly."
     }
   },
   {
     id: 'char-3',
-    name: 'The Warrior',
-    description: 'Focused on affirmations, daily resolve, and strength.',
-    level: 1,
-    experience: 0,
+    name: 'Warrior Workspace',
+    description: 'Focused on execution resolve, daily progress, and strategy.',
     color: '#f43f5e', // Rose
     accentColor: '#fb7185',
     bgGradient: 'from-rose-950 to-slate-950',
     avatar: '⚡',
     dialogues: {
-      welcome: "Stand tall. Today we build discipline and power.",
-      journal: "Reviewing history strengthens our resolve.",
-      idea: "A strategy takes shape. Turn it into action.",
-      gratitude: "Grateful hearts build unbreakable armor.",
-      affirmation: "You are stronger than any obstacle. Believe it.",
-      levelUp: "Level Up! Your resolve is ironclad. Keep pushing!"
+      welcome: "Stand focused. Today we drive strategies into execution.",
+      journal: "Reviewing history strengthens our strategic resolve.",
+      idea: "A strategy takes shape. Turn it into spatial action.",
+      gratitude: "Grateful minds build unbreakable focus.",
+      affirmation: "You are stronger than any obstacle. Keep executing."
     }
   }
 ];

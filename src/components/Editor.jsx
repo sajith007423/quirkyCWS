@@ -35,11 +35,7 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
   // Gratitude list state
   const [gratitudeList, setGratitudeList] = useState(['', '', '']);
   
-  // Affirmation breathing session states
-  const [isBreathing, setIsBreathing] = useState(false);
-  const [breathPhase, setBreathPhase] = useState('Idle');
-  const [breathCountdown, setBreathCountdown] = useState(4);
-  const [repCount, setRepCount] = useState(0);
+
 
   // Spatial Canvas Board states
   const [elements, setElements] = useState([]);
@@ -1094,48 +1090,7 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
     }
   };
 
-  // Box Breathing
-  const startBreathing = () => {
-    if (!content.trim()) return;
-    setIsBreathing(true);
-    setRepCount(0);
-    setBreathPhase('Inhale');
-    setBreathCountdown(4);
-  };
 
-  const stopBreathing = () => {
-    setIsBreathing(false);
-    setBreathPhase('Idle');
-    if (breathTimerRef.current) clearInterval(breathTimerRef.current);
-  };
-
-  useEffect(() => {
-    if (!isBreathing) return;
-
-    breathTimerRef.current = setInterval(() => {
-      setBreathCountdown((prev) => {
-        if (prev <= 1) {
-          setBreathPhase((currentPhase) => {
-            switch (currentPhase) {
-              case 'Inhale': return 'Hold (Full)';
-              case 'Hold (Full)': return 'Exhale';
-              case 'Exhale': return 'Hold (Empty)';
-              case 'Hold (Empty)':
-                setRepCount((r) => r + 1);
-                return 'Inhale';
-              default: return 'Inhale';
-            }
-          });
-          return 4;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => {
-      if (breathTimerRef.current) clearInterval(breathTimerRef.current);
-    };
-  }, [isBreathing]);
 
   const handleSubmit = (e) => {
     if (e && e.preventDefault) e.preventDefault();
@@ -1374,13 +1329,7 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
     handleSubmit(e || { preventDefault: () => {} });
   };
 
-  const getBreatheScale = () => {
-    if (!isBreathing) return 1.0;
-    if (breathPhase === 'Inhale') return 1.0 + ((4 - breathCountdown) / 4) * 0.4;
-    if (breathPhase === 'Hold (Full)') return 1.4;
-    if (breathPhase === 'Exhale') return 1.4 - ((4 - breathCountdown) / 4) * 0.4;
-    return 1.0;
-  };
+
 
   // Dynamic Canvas Board Height (auto-expands if elements exceed boardHeight)
   const effectiveBoardHeight = useMemo(() => {
@@ -2109,82 +2058,24 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
           </div>
         )}
 
-        {/* Affirmation Editor & Breathing visualizer */}
+        {/* Affirmation Editor */}
         {activeTab === 'affirmation' && (
           <div className="flex flex-col gap-5">
             <textarea
-              placeholder="Write an empowering, present-tense affirmation..."
+              placeholder="Write an empowering, present-tense affirmation statement..."
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              className="liquid-input px-4 py-3 focus:border-cyan-400/60 outline-none w-full font-sans leading-relaxed text-base min-h-[90px] transition-all resize-none text-center"
+              className="liquid-input px-4 py-3 focus:border-cyan-400/60 outline-none w-full font-sans leading-relaxed text-base min-h-[120px] transition-all resize-none text-center"
               required
             />
-
             {content.trim() && (
-              <div className="glass-panel p-6 rounded-3xl bg-white/40 flex flex-col items-center justify-center gap-6 border-white/60">
-                <div className="flex flex-col items-center text-center gap-1">
-                  <h4 className="font-display font-semibold text-sm text-cyan-505 flex items-center gap-1">
-                    <Wind className="w-4 h-4" /> Mindful Affirmation Breathing
-                  </h4>
-                  <p className="text-xs text-slate-505 max-w-[340px]">
-                    Box breathing helps embed affirmations into your subconscious. Synchronize your breathing with the animation.
-                  </p>
-                </div>
-
-                {/* Breathing circle */}
-                <div className="relative flex items-center justify-center w-40 h-40">
-                  <div 
-                    className="absolute rounded-full bg-cyan-550/10 border border-cyan-400/30 transition-transform duration-1000 ease-in-out"
-                    style={{ 
-                      transform: `scale(${getBreatheScale()})`,
-                      boxShadow: isBreathing ? '0 0 25px rgba(6, 182, 212, 0.15)' : 'none',
-                      width: '80%',
-                      height: '80%'
-                    }}
-                  />
-                  <div className="relative flex flex-col items-center justify-center w-24 h-24 rounded-full bg-white border border-slate-100 z-10 select-none shadow-sm">
-                    {isBreathing ? (
-                      <>
-                        <span className="text-[10px] font-display uppercase tracking-widest text-cyan-600 font-semibold animate-pulse">
-                          {breathPhase}
-                        </span>
-                        <span className="text-3xl font-display font-bold text-slate-800 mt-0.5">
-                          {breathCountdown}s
-                        </span>
-                      </>
-                    ) : (
-                      <span className="text-xs font-display text-slate-505 text-center font-medium px-2">Ready</span>
-                    )}
-                  </div>
-                </div>
-
-                {isBreathing && (
-                  <div className="text-center font-display animate-fadeIn">
-                    <p className="text-xs text-slate-550">Box Reps Completed</p>
-                    <p className="text-lg font-bold text-slate-800 mt-0.5">{repCount} Cycles</p>
-                  </div>
-                )}
-
-                <div className="flex gap-2">
-                  {!isBreathing ? (
-                    <button
-                      type="button"
-                      onClick={startBreathing}
-                      className="px-4 py-2 rounded-full bg-cyan-50 border border-cyan-200 text-cyan-600 text-xs font-display font-semibold transition-all hover:scale-105 shadow-sm"
-                    >
-                      Start Box Breathing Session
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={stopBreathing}
-                      className="px-4 py-2 rounded-full bg-rose-50 border border-rose-200 text-rose-600 text-xs font-display font-semibold transition-all shadow-sm"
-                    >
-                      Stop Breathing Session
-                    </button>
-                  )}
-                </div>
-              </div>
+              <button
+                type="button"
+                onClick={handleSubmit}
+                className="px-6 py-2.5 rounded-full bg-cyan-600 text-white text-xs font-display font-semibold transition-all hover:scale-105 shadow-sm self-center"
+              >
+                Save Affirmation Statement
+              </button>
             )}
           </div>
         )}

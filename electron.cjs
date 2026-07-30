@@ -14,7 +14,7 @@ function createWindow() {
       contextIsolation: false,
     },
     backgroundColor: '#0f172a', // Tailwind slate-900 background matching the theme
-    title: 'Reckless Knight',
+    title: 'GemSKW — Spatial Knowledge Workspace',
   });
 
   // Remove the standard menu bar for a clean look

@@ -1,48 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, Award } from 'lucide-react';
+import { Sparkles, Compass } from 'lucide-react';
 
 export default function Companion({ activeCharacter, entries, onPoke }) {
   const [bubbleText, setBubbleText] = useState('');
   const [isAnimating, setIsAnimating] = useState(false);
 
   const charEntries = entries.filter(e => e.characterId === activeCharacter.id);
-
-  // Level and XP Calculations
-  // Total entries determines overall XP (10 XP per entry)
   const totalEntries = charEntries.length;
-  const xpPerEntry = 10;
-  const totalXP = totalEntries * xpPerEntry;
-  
-  // Exponential levels: Level 1 needs 20XP, Level 2 needs 40XP, Level 3 needs 80XP...
-  const getLevelInfo = (xp) => {
-    let level = 1;
-    let xpRequiredForNext = 30;
-    let accumulatedXP = 0;
-    
-    while (xp >= accumulatedXP + xpRequiredForNext) {
-      accumulatedXP += xpRequiredForNext;
-      level += 1;
-      xpRequiredForNext = 30 + (level - 1) * 20; // 30, 50, 70, 90...
-    }
-    
-    const xpInCurrentLevel = xp - accumulatedXP;
-    const progressPercent = Math.min(100, (xpInCurrentLevel / xpRequiredForNext) * 100);
-    
-    return { level, xpInCurrentLevel, xpRequiredForNext, progressPercent };
-  };
-
-  const levelInfo = getLevelInfo(totalXP);
 
   // Reaction to events
   useEffect(() => {
-    // Character welcomes on load
     setBubbleText(activeCharacter.dialogues.welcome);
   }, [activeCharacter.id]);
 
   useEffect(() => {
     if (totalEntries === 0) return;
     
-    // Check the latest entry to display appropriate dialogue
     const sorted = [...charEntries].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     if (sorted.length > 0) {
       const latest = sorted[0];
@@ -52,7 +25,7 @@ export default function Companion({ activeCharacter, entries, onPoke }) {
         case 'idea': msg = activeCharacter.dialogues.idea; break;
         case 'gratitude': msg = activeCharacter.dialogues.gratitude; break;
         case 'affirmation': msg = activeCharacter.dialogues.affirmation; break;
-        default: msg = "You are doing great! Let's keep writing.";
+        default: msg = "GemSKW spatial workspace is ready. Let us organize your ideas.";
       }
       
       triggerDialogue(msg);
@@ -67,15 +40,14 @@ export default function Companion({ activeCharacter, entries, onPoke }) {
 
   const handleCompanionClick = () => {
     setIsAnimating(true);
-    const pokes = [
-      `*giggles* "Hey! That tickled, let's keep working!"`,
-      `"I'm here with you. What shall we achieve next?"`,
-      `"Every small entry is a brick in your fortress of growth."`,
-      `"Feel the breath, center yourself, and let's construct our mind."`,
-      `"Our synergy is currently level ${levelInfo.level}. Outstanding!"`
+    const prompts = [
+      `"GemSKW spatial canvas is active. What shall we construct next?"`,
+      `"Every note and PDF box on your canvas builds a structured knowledge graph."`,
+      `"Ready to draft documents, brainstorm, or present in Canvas Show mode!"`,
+      `"Organizing ideas spatially unlocks deeper clarity."`
     ];
-    const randomPoke = pokes[Math.floor(Math.random() * pokes.length)];
-    triggerDialogue(randomPoke);
+    const randomPrompt = prompts[Math.floor(Math.random() * prompts.length)];
+    triggerDialogue(randomPrompt);
     if (onPoke) onPoke();
   };
 
@@ -85,11 +57,11 @@ export default function Companion({ activeCharacter, entries, onPoke }) {
       <div className="flex items-center justify-between">
         <h3 className="font-display font-semibold text-lg text-glow flex items-center gap-2" style={{ color: activeCharacter.color }}>
           <Sparkles className="w-5 h-5" />
-          Workspace Companion
+          AI Workspace Persona
         </h3>
       </div>
 
-      {/* Interactive Floating Avatar Display */}
+      {/* Interactive Display */}
       <div className="relative flex flex-col items-center justify-center py-6 px-4 glass-panel bg-slate-900/30 overflow-visible rounded-2xl">
         {/* Glow backdrop */}
         <div 
@@ -121,39 +93,25 @@ export default function Companion({ activeCharacter, entries, onPoke }) {
           {activeCharacter.avatar}
         </div>
 
-        {/* Character Title */}
+        {/* Persona Title */}
         <div className="text-center mt-4 z-10">
           <h4 className="font-display font-semibold text-xl tracking-wide">{activeCharacter.name}</h4>
           <p className="text-xs text-slate-400 mt-1 px-4 italic leading-relaxed">{activeCharacter.description}</p>
         </div>
       </div>
 
-      {/* Level and Experience Progression */}
+      {/* Workspace Stats Summary */}
       <div className="glass-panel p-5 flex flex-col gap-3 rounded-2xl bg-slate-950/40">
         <div className="flex items-center justify-between font-display">
           <div className="flex items-center gap-2">
-            <Award className="w-5 h-5 text-amber-400" />
-            <span className="font-bold text-slate-200 text-sm">Level {levelInfo.level}</span>
+            <Compass className="w-5 h-5 text-indigo-400" />
+            <span className="font-bold text-slate-200 text-sm">Spatial Workspace</span>
           </div>
           <span className="text-xs text-slate-400 font-mono">
-            {levelInfo.xpInCurrentLevel} / {levelInfo.xpRequiredForNext} XP
+            {totalEntries} Documents
           </span>
         </div>
-        
-        {/* Progress Bar */}
-        <div className="progress-bar-bg">
-          <div 
-            className="progress-bar-fill" 
-            style={{ 
-              width: `${levelInfo.progressPercent}%`,
-              backgroundColor: activeCharacter.color
-            }}
-          />
-        </div>
-        <p className="text-[11px] text-slate-500 font-mono text-center">Each entry awards +10 XP. Keep growing!</p>
       </div>
-
-
     </div>
   );
 }

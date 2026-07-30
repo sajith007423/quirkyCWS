@@ -49,10 +49,10 @@ export default function SelectCharacter({
       <div className="flex flex-col items-center text-center justify-center border-b border-slate-200/50 pb-5 w-full gap-2.5">
         <h2 className="font-display font-bold text-2xl md:text-3xl text-slate-800 tracking-wide flex items-center justify-center gap-2.5">
           <Sparkles className="w-7 h-7 text-amber-500 animate-float" />
-          Companion Deck Selection
+          GemSKW Workspace Selection
         </h2>
         <p className="text-xs md:text-sm text-slate-500 max-w-2xl">
-          Choose a companion character card. Each acts as a standalone universe for entries, logs, and graph synapses.
+          Select a workspace persona. Each acts as a standalone universe for spatial notes, presentations, and knowledge graphs.
         </p>
 
         {isCreating && (
@@ -66,19 +66,19 @@ export default function SelectCharacter({
       </div>
 
       {isCreating ? (
-        /* Workspace Character Creation Panel */
+        /* Workspace Persona Creation Panel */
         <form onSubmit={handleSubmit} className="creation-form glass-panel">
           <div className="absolute top-0 left-0 w-full h-[3px]" style={{ background: `linear-gradient(90deg, transparent, ${color}, transparent)` }} />
 
           <div className="form-header">
-            <h3>Create Custom Character Workspace</h3>
+            <h3>Create Custom Workspace Persona</h3>
           </div>
 
           <div className="form-group">
-            <label>Character Name</label>
+            <label>Persona Name</label>
             <input
               type="text"
-              placeholder="e.g. The Philosopher, The High Achiever"
+              placeholder="e.g. Research Hub, Executive Studio"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
@@ -86,26 +86,25 @@ export default function SelectCharacter({
           </div>
 
           <div className="form-group">
-            <label>Avatar Emoji</label>
+            <label>Avatar Icon</label>
             <select
               value={avatar}
               onChange={(e) => setAvatar(e.target.value)}
             >
+              <option value="🧘">🧘 Sage</option>
+              <option value="🎨">🎨 Creator</option>
+              <option value="⚡">⚡ Warrior</option>
               <option value="🦉">🦉 Owl</option>
-              <option value="🎨">🎨 Palette</option>
-              <option value="⚔️">⚔️ Sword</option>
               <option value="🦊">🦊 Fox</option>
               <option value="🦅">🦅 Eagle</option>
               <option value="🏔️">🏔️ Mountain</option>
-              <option value="🐉">🐉 Dragon</option>
-              <option value="🎭">🎭 Masks</option>
             </select>
           </div>
 
           <div className="form-group">
             <label>Workspace focus description</label>
             <textarea
-              placeholder="What is this workspace's primary goal? (e.g. tracking projects, reading habits, self-discipline)"
+              placeholder="What is this workspace's primary goal? (e.g. brainstorming, document drafting, visual presentations)"
               value={desc}
               onChange={(e) => setDesc(e.target.value)}
             />
@@ -183,8 +182,6 @@ export default function SelectCharacter({
                   />
                   {/* Floating emoji avatar */}
                   <span className="text-6xl select-none z-10 animate-float">{char.avatar}</span>
-                  {/* Level Ribbon */}
-                  <div className="card-level-badge">LVL {char.level}</div>
                 </div>
 
                 {/* Card Title Details */}
@@ -210,7 +207,7 @@ export default function SelectCharacter({
                       isActive ? 'btn-purple' : 'btn-neutral-glass text-slate-700'
                     }`}
                   >
-                    {isActive ? 'Workspace Selected' : 'Summon Character'}
+                    {isActive ? 'Workspace Selected' : 'Open Workspace'}
                   </button>
 
                   {characters.length > 1 && (
@@ -240,9 +237,9 @@ export default function SelectCharacter({
               <Plus className="w-8 h-8" />
             </div>
             <div className="text-center mt-4 w-full flex flex-col items-center">
-              <h3 className="font-display font-bold text-sm text-slate-700 text-center w-full">Summon Companion</h3>
+              <h3 className="font-display font-bold text-sm text-slate-700 text-center w-full">Create Workspace Persona</h3>
               <p className="text-[10px] text-slate-500 font-display text-center max-w-[180px] mt-1.5 leading-relaxed mx-auto">
-                Add a new persona workspace companion to start separate logs.
+                Add a new workspace persona to organize separate spatial documents.
               </p>
             </div>
           </div>

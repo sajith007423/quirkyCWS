@@ -338,7 +338,7 @@ export default function App() {
           <Menu className="w-5 h-5" />
         </button>
         <span className="font-display font-bold text-sm tracking-widest text-slate-200">
-          RECKLESS KNIGHT
+          GEMSKW
         </span>
         <button 
           className="nav-toggle-btn" 
@@ -379,7 +379,7 @@ export default function App() {
               <span className="text-2xl animate-float">{activeCharacter.avatar}</span>
               <div className="min-w-0 text-left">
                 <p className="font-display font-bold text-xs tracking-wider text-slate-800 truncate">{activeCharacter.name}</p>
-                <p className="text-[10px] text-slate-500 capitalize font-medium">Lvl {activeCharacter.level}</p>
+                <p className="text-[10px] text-slate-500 capitalize font-medium">GemSKW Persona</p>
               </div>
             </div>
             <span className="text-[10px] text-indigo-600 font-display font-bold hover:underline">Change</span>
@@ -388,14 +388,14 @@ export default function App() {
 
         {/* Main Section Navigation */}
         <div className="flex flex-col gap-2 border-t border-slate-200/50 pt-5">
-          <h4 className="text-[10px] font-display font-semibold text-slate-550 uppercase tracking-widest mb-1.5">Workspace views</h4>
+          <h4 className="text-[10px] font-display font-semibold text-slate-555 uppercase tracking-widest mb-1.5">Workspace views</h4>
           
           <button
             onClick={() => { setActiveTab('select-character'); setSidebarOpen(false); }}
             className={`sidebar-nav-btn ${activeTab === 'select-character' ? 'active-nav' : ''}`}
           >
             <Users className="w-4 h-4" />
-            Select Character
+            Workspace Personas
           </button>
 
           <button
