@@ -1628,6 +1628,23 @@ body {
   overflow: visible !important;
 }
 
+/* Code Box: let CodeBoxViewer manage its own surface — just make wrapper a passthrough */
+.spatial-element-codebox {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.spatial-element-codebox .spatial-element-header {
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  border: none !important;
+  display: none !important;
+  padding: 0 !important;
+}
+
 .spatial-element-image.spatial-element-selected,
 .spatial-element-shape.spatial-element-selected,
 .spatial-element-webbox.spatial-element-selected,

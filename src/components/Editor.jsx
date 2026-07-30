@@ -587,8 +587,7 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
       id: `el-code-${Date.now()}`,
       type: 'codebox',
       content: {
-        language: 'javascript',
-        code: '// Live Code Playground\nconst items = ["Spatial Canvas", "Interactive Decks", "Data Charts", "Code Box"];\nitems.forEach((item, index) => {\n  console.log(`${index + 1}. ${item}`);\n});',
+        code: '# Python 3 Live Playground\nnumbers = [10, 25, 45, 80]\ntotal = sum(numbers)\nprint("Numbers:", numbers)\nprint("Total:", total)',
         output: ''
       },
       x: 150,
@@ -1707,16 +1706,17 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
                     <div
                       key={el.id}
                       id={el.id}
-                      className={`spatial-element ${el.type === 'text' ? 'spatial-element-text' : ''} ${isSelected ? 'spatial-element-selected' : 'spatial-element-naked'} ${el.type === 'image' ? 'spatial-element-image' : ''} ${el.type === 'shape' ? 'spatial-element-shape' : ''} ${el.type === 'webbox' ? 'spatial-element-webbox' : ''} ${el.type === 'box3d' ? 'spatial-element-3dbox' : ''} ${el.type === 'pdfbox' ? 'spatial-element-pdfbox' : ''}`}
+                      className={`spatial-element ${el.type === 'text' ? 'spatial-element-text' : ''} ${el.type === 'codebox' ? 'spatial-element-codebox' : ''} ${isSelected ? 'spatial-element-selected' : (el.type === 'codebox' ? '' : 'spatial-element-naked')} ${el.type === 'image' ? 'spatial-element-image' : ''} ${el.type === 'shape' ? 'spatial-element-shape' : ''} ${el.type === 'webbox' ? 'spatial-element-webbox' : ''} ${el.type === 'box3d' ? 'spatial-element-3dbox' : ''} ${el.type === 'pdfbox' ? 'spatial-element-pdfbox' : ''}`}
                       style={{
                         left: `${el.x}px`,
                         top: `${el.y}px`,
                         width: `${el.w}px`,
                         height: `${el.h}px`,
                         transform: `rotate(${el.rotation || 0}deg)`,
-                        background: (isSelected && el.type === 'webbox') ? undefined : 'transparent',
-                        border: isSelected ? undefined : 'none',
-                        boxShadow: isSelected ? undefined : 'none'
+                        background: (el.type === 'codebox') ? 'transparent' : ((isSelected && el.type === 'webbox') ? undefined : 'transparent'),
+                        border: (el.type === 'codebox') ? 'none' : (isSelected ? undefined : 'none'),
+                        boxShadow: (el.type === 'codebox') ? 'none' : (isSelected ? undefined : 'none'),
+                        padding: 0
                       }}
                       onClick={(e) => {
                         e.stopPropagation();
