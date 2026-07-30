@@ -1432,6 +1432,7 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
         {el.type === 'text' ? (
           <div
             className="spatial-textbox canvas-show-textbox"
+            style={{ background: 'transparent', backgroundColor: 'transparent', boxShadow: 'none', border: 'none' }}
             dangerouslySetInnerHTML={{ __html: el.content || '' }}
           />
         ) : el.type === 'image' ? (

@@ -2495,9 +2495,15 @@ body.canvas-show-active .canvas-show-board {
   display: none !important;
 }
 
-.canvas-show-textbox {
+.canvas-show-textbox,
+.canvas-show-textbox *,
+.canvas-show-element .spatial-textbox {
   pointer-events: none !important;
   user-select: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
 }
 
 .canvas-show-hint-bar {
