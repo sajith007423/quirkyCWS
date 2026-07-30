@@ -734,7 +734,7 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
     e.stopPropagation();
     setActiveElementId(el.id);
     isDraggingRef.current = true;
-    const webBoxFrames = Array.from(document.querySelectorAll('.spatial-webbox-frame, .pocket-3d-stage canvas'));
+    const webBoxFrames = Array.from(document.querySelectorAll('.spatial-webbox-frame, .pocket-3d-stage canvas, .spatial-pdfbox-frame, .spatial-pdfbox-container object'));
     webBoxFrames.forEach((frame) => {
       frame.style.pointerEvents = 'none';
     });
@@ -789,7 +789,7 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
     e.preventDefault();
     e.stopPropagation();
     isResizingRef.current = true;
-    const webBoxFrames = Array.from(document.querySelectorAll('.spatial-webbox-frame, .pocket-3d-stage canvas'));
+    const webBoxFrames = Array.from(document.querySelectorAll('.spatial-webbox-frame, .pocket-3d-stage canvas, .spatial-pdfbox-frame, .spatial-pdfbox-container object'));
     webBoxFrames.forEach((frame) => {
       frame.style.pointerEvents = 'none';
     });
@@ -869,7 +869,7 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
     e.preventDefault();
     e.stopPropagation();
     isRotatingRef.current = true;
-    const webBoxFrames = Array.from(document.querySelectorAll('.spatial-webbox-frame, .pocket-3d-stage canvas'));
+    const webBoxFrames = Array.from(document.querySelectorAll('.spatial-webbox-frame, .pocket-3d-stage canvas, .spatial-pdfbox-frame, .spatial-pdfbox-container object'));
     webBoxFrames.forEach((frame) => {
       frame.style.pointerEvents = 'none';
     });
@@ -1200,6 +1200,111 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
     inp.click();
   };
 
+  const pdfBlobCacheRef = useRef({});
+
+  const getPdfViewUrl = (url) => {
+    if (!url) return '';
+    if (url.startsWith('blob:')) return url;
+    if (pdfBlobCacheRef.current[url]) return pdfBlobCacheRef.current[url];
+
+    if (url.startsWith('data:application/pdf')) {
+      try {
+        const parts = url.split(',');
+        const mime = parts[0].match(/:(.*?);/)[1] || 'application/pdf';
+        const bstr = atob(parts[1]);
+        let n = bstr.length;
+        const u8arr = new Uint8Array(n);
+        while (n--) {
+          u8arr[n] = bstr.charCodeAt(n);
+        }
+        const blob = new Blob([u8arr], { type: mime });
+        const createdBlobUrl = URL.createObjectURL(blob);
+        pdfBlobCacheRef.current[url] = createdBlobUrl;
+        return createdBlobUrl;
+      } catch (e) {
+        return url;
+      }
+    }
+    return url;
+  };
+
+  const handleAddPdfBox = () => {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.pdf,application/pdf';
+    inp.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      triggerLoadingSequence(
+        `Importing ${file.name}...`,
+        'Creating high-performance PDF Box element',
+        () => {
+          const blobUrl = URL.createObjectURL(file);
+          const newPdfEl = {
+            id: `el-pdf-${Date.now()}`,
+            type: 'pdfbox',
+            title: file.name || 'PDF Document',
+            url: blobUrl,
+            currentPage: 1,
+            totalPages: 100,
+            x: 80,
+            y: 80,
+            w: 520,
+            h: 650,
+            rotation: 0
+          };
+          setElements(prev => {
+            const next = [...prev, newPdfEl];
+            pushHistory(next);
+            return next;
+          });
+          setActiveElementId(newPdfEl.id);
+
+          // Asynchronously cache base64 for persistent .rkt file export
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const dataUrl = ev.target.result;
+            setElements(prev => prev.map(el => el.id === newPdfEl.id ? { ...el, url: dataUrl } : el));
+            pdfBlobCacheRef.current[dataUrl] = blobUrl;
+          };
+          reader.readAsDataURL(file);
+        }
+      );
+    };
+    inp.click();
+  };
+
+  const handlePdfPageChange = (id, delta) => {
+    setElements(prev => {
+      const next = prev.map(el => {
+        if (el.id === id) {
+          const currentPage = el.currentPage || 1;
+          const newPage = Math.max(1, currentPage + delta);
+          return { ...el, currentPage: newPage };
+        }
+        return el;
+      });
+      pushHistory(next);
+      return next;
+    });
+  };
+
+  const handlePdfJumpPage = (id, targetPage) => {
+    const parsed = parseInt(targetPage, 10);
+    if (isNaN(parsed) || parsed < 1) return;
+    setElements(prev => {
+      const next = prev.map(el => {
+        if (el.id === id) {
+          return { ...el, currentPage: parsed };
+        }
+        return el;
+      });
+      pushHistory(next);
+      return next;
+    });
+  };
+
   const handleSaveFile = (e) => {
     if (e) e.preventDefault();
     handleSubmit(e || { preventDefault: () => {} });
@@ -1367,6 +1472,41 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
               srcDoc={buildWebBoxSrcDoc(el.content)}
             />
           </div>
+        ) : el.type === 'pdfbox' ? (
+          <div className="spatial-pdfbox-container">
+            <div className="pdfbox-show-bar" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                className="pdfbox-page-btn"
+                disabled={(el.currentPage || 1) <= 1}
+                onClick={(e) => { e.stopPropagation(); handlePdfPageChange(el.id, -1); }}
+                title="Previous Page"
+              >
+                ‹ Prev
+              </button>
+              <span className="pdfbox-page-text">Page {el.currentPage || 1}</span>
+              <button
+                type="button"
+                className="pdfbox-page-btn"
+                onClick={(e) => { e.stopPropagation(); handlePdfPageChange(el.id, 1); }}
+                title="Next Page"
+              >
+                Next ›
+              </button>
+            </div>
+            <object
+              key={`pdfshow-${el.id}-p${el.currentPage || 1}`}
+              data={`${getPdfViewUrl(el.url)}#page=${el.currentPage || 1}&toolbar=0&navpanes=0`}
+              type="application/pdf"
+              className="spatial-pdfbox-frame"
+            >
+              <iframe
+                title={el.title || 'PDF View'}
+                src={`${getPdfViewUrl(el.url)}#page=${el.currentPage || 1}&toolbar=0&navpanes=0`}
+                className="spatial-pdfbox-frame"
+              />
+            </object>
+          </div>
         ) : el.type === 'box3d' ? (
           <Pocket3DBox
             element={el}
@@ -1502,7 +1642,7 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
                     <div
                       key={el.id}
                       id={el.id}
-                      className={`spatial-element ${el.type === 'text' ? 'spatial-element-text' : ''} ${isSelected ? 'spatial-element-selected' : 'spatial-element-naked'} ${el.type === 'image' ? 'spatial-element-image' : ''} ${el.type === 'shape' ? 'spatial-element-shape' : ''} ${el.type === 'webbox' ? 'spatial-element-webbox' : ''} ${el.type === 'box3d' ? 'spatial-element-3dbox' : ''}`}
+                      className={`spatial-element ${el.type === 'text' ? 'spatial-element-text' : ''} ${isSelected ? 'spatial-element-selected' : 'spatial-element-naked'} ${el.type === 'image' ? 'spatial-element-image' : ''} ${el.type === 'shape' ? 'spatial-element-shape' : ''} ${el.type === 'webbox' ? 'spatial-element-webbox' : ''} ${el.type === 'box3d' ? 'spatial-element-3dbox' : ''} ${el.type === 'pdfbox' ? 'spatial-element-pdfbox' : ''}`}
                       style={{
                         left: `${el.x}px`,
                         top: `${el.y}px`,
@@ -1533,9 +1673,43 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
                               ? 'WEB BOX'
                               : el.type === 'box3d'
                                 ? '3D BOX'
+                              : el.type === 'pdfbox'
+                                ? 'PDF BOX'
                               : el.type.toUpperCase()}
                         </span>
-                        {isSelected && el.type === 'webbox' ? (
+                        {isSelected && el.type === 'pdfbox' ? (
+                          <div className="pdfbox-header-controls" onMouseDown={(e) => e.stopPropagation()}>
+                            <div className="pdfbox-pagination">
+                              <button
+                                type="button"
+                                className="pdfbox-page-btn"
+                                disabled={(el.currentPage || 1) <= 1}
+                                onClick={(e) => { e.stopPropagation(); handlePdfPageChange(el.id, -1); }}
+                                title="Previous Page"
+                              >
+                                ‹ Prev
+                              </button>
+                              <span className="pdfbox-page-text">Pg</span>
+                              <input
+                                type="number"
+                                className="pdfbox-page-input"
+                                value={el.currentPage || 1}
+                                min={1}
+                                onClick={(e) => e.stopPropagation()}
+                                onChange={(e) => handlePdfJumpPage(el.id, e.target.value)}
+                                title="Jump to Page Number"
+                              />
+                              <button
+                                type="button"
+                                className="pdfbox-page-btn"
+                                onClick={(e) => { e.stopPropagation(); handlePdfPageChange(el.id, 1); }}
+                                title="Next Page"
+                              >
+                                Next ›
+                              </button>
+                            </div>
+                          </div>
+                        ) : isSelected && el.type === 'webbox' ? (
                           <button
                             type="button"
                             className="webbox-edit-btn"
@@ -1614,6 +1788,33 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
                             sandbox="allow-scripts allow-forms allow-modals allow-pointer-lock"
                             srcDoc={buildWebBoxSrcDoc(el.content)}
                           />
+                        </div>
+                      ) : el.type === 'pdfbox' ? (
+                        <div className="spatial-pdfbox-container">
+                          {!isSelected && (
+                            <button
+                              type="button"
+                              className="spatial-webbox-select-overlay"
+                              onMouseDown={(e) => handleDragStart(e, el)}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setActiveElementId(el.id);
+                              }}
+                              title="Select or drag PDF Box"
+                            />
+                          )}
+                          <object
+                            key={`pdf-${el.id}-p${el.currentPage || 1}`}
+                            data={`${getPdfViewUrl(el.url)}#page=${el.currentPage || 1}&toolbar=0&navpanes=0`}
+                            type="application/pdf"
+                            className="spatial-pdfbox-frame"
+                          >
+                            <iframe
+                              title={el.title || 'PDF View'}
+                              src={`${getPdfViewUrl(el.url)}#page=${el.currentPage || 1}&toolbar=0&navpanes=0`}
+                              className="spatial-pdfbox-frame"
+                            />
+                          </object>
                         </div>
                       ) : el.type === 'box3d' ? (
                         <Pocket3DBox
@@ -2084,6 +2285,7 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
               <button type="button" onClick={() => { if (fileInputRef.current) fileInputRef.current.click(); }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '7px', borderRadius: '9px', background: '#059669', color: '#fff', fontSize: '10px', fontWeight: 600, cursor: 'pointer', border: 'none' }}><ImageIcon style={{ width: '11px', height: '11px' }} /> Add Image</button>
               <button type="button" onClick={handleAddWebBox} style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '7px', borderRadius: '9px', background: '#0f766e', color: '#fff', fontSize: '10px', fontWeight: 600, cursor: 'pointer', border: 'none' }}><Globe2 style={{ width: '11px', height: '11px' }} /> Add Web Box</button>
               <button type="button" onClick={handleAdd3DBox} style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '7px', borderRadius: '9px', background: '#7c3aed', color: '#fff', fontSize: '10px', fontWeight: 600, cursor: 'pointer', border: 'none' }}><Box style={{ width: '11px', height: '11px' }} /> Add 3D Box</button>
+              <button type="button" onClick={handleAddPdfBox} style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '7px', borderRadius: '9px', background: '#dc2626', color: '#fff', fontSize: '10px', fontWeight: 600, cursor: 'pointer', border: 'none' }}><FileText style={{ width: '11px', height: '11px' }} /> Add PDF Box</button>
             </div>
             <div style={{ background: '#f1f5f9', padding: '7px', borderRadius: '9px', border: '1px solid #e2e8f0' }}>
               <span style={{ fontSize: '9px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', display: 'block', marginBottom: '5px' }}>Shapes</span>

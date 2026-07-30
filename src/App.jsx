@@ -399,7 +399,7 @@ export default function App() {
           </button>
 
           <button
-            onClick={() => { setEditingEntryId(null); setActiveTab('write'); setSidebarOpen(false); }}
+            onClick={() => { setActiveTab('write'); setSidebarOpen(false); }}
             className={`sidebar-nav-btn ${activeTab === 'write' ? 'active-nav' : ''}`}
           >
             <Plus className="w-4 h-4" />
@@ -481,8 +481,8 @@ export default function App() {
           />
         )}
 
-        {/* Editor Screen */}
-        {activeTab === 'write' && (
+        {/* Editor Screen — Kept mounted in DOM to persist open canvas session across workspace view switches */}
+        <div style={{ display: activeTab === 'write' ? 'block' : 'none', width: '100%', height: '100%' }}>
           <Editor 
             activeCharacter={activeCharacter}
             entries={entries}
@@ -490,7 +490,7 @@ export default function App() {
             editingEntryId={editingEntryId}
             onClearEditingEntry={() => setEditingEntryId(null)}
           />
-        )}
+        </div>
 
         {/* Graph Screen */}
         {activeTab === 'graph' && (
