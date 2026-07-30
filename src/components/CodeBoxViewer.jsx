@@ -176,18 +176,30 @@ sys.stderr = _stderr_capture
 
   return (
     <div
-      className="spatial-codebox-container flex flex-col w-full h-full rounded-2xl border shadow-xl select-none overflow-hidden"
+      className="spatial-codebox-container"
       style={{
+        position: 'absolute',
+        inset: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        borderRadius: '14px',
+        border: '1px solid var(--ui-border, rgba(255,255,255,0.2))',
         background: 'var(--ui-surface, rgba(15, 23, 42, 0.95))',
-        borderColor: 'var(--ui-border, rgba(255, 255, 255, 0.2))',
         color: 'var(--ui-text, #f8fafc)',
-        padding: '10px'
+        overflow: 'hidden',
+        padding: '10px',
+        boxSizing: 'border-box'
       }}
     >
-      {/* Header */}
+      {/* Drag Handle Header */}
       <div
-        className="flex items-center justify-between border-b pb-2 mb-2"
-        style={{ borderColor: 'var(--ui-border, rgba(255,255,255,0.15))' }}
+        className="codebox-drag-handle flex items-center justify-between border-b pb-2 mb-2"
+        style={{
+          borderColor: 'var(--ui-border, rgba(255,255,255,0.15))',
+          cursor: 'move',
+          userSelect: 'none',
+          flexShrink: 0
+        }}
       >
         <div className="flex items-center gap-2">
           <Code className="w-4 h-4" style={{ color: 'var(--ui-primary, #6366f1)' }} />

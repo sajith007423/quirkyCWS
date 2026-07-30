@@ -1706,17 +1706,24 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
                     <div
                       key={el.id}
                       id={el.id}
-                      className={`spatial-element ${el.type === 'text' ? 'spatial-element-text' : ''} ${el.type === 'codebox' ? 'spatial-element-codebox' : ''} ${isSelected ? 'spatial-element-selected' : (el.type === 'codebox' ? '' : 'spatial-element-naked')} ${el.type === 'image' ? 'spatial-element-image' : ''} ${el.type === 'shape' ? 'spatial-element-shape' : ''} ${el.type === 'webbox' ? 'spatial-element-webbox' : ''} ${el.type === 'box3d' ? 'spatial-element-3dbox' : ''} ${el.type === 'pdfbox' ? 'spatial-element-pdfbox' : ''}`}
+                      className={el.type === 'codebox'
+                        ? 'spatial-element-codebox'
+                        : `spatial-element ${el.type === 'text' ? 'spatial-element-text' : ''} ${isSelected ? 'spatial-element-selected' : 'spatial-element-naked'} ${el.type === 'image' ? 'spatial-element-image' : ''} ${el.type === 'shape' ? 'spatial-element-shape' : ''} ${el.type === 'webbox' ? 'spatial-element-webbox' : ''} ${el.type === 'box3d' ? 'spatial-element-3dbox' : ''} ${el.type === 'pdfbox' ? 'spatial-element-pdfbox' : ''}`
+                      }
                       style={{
+                        position: 'absolute',
                         left: `${el.x}px`,
                         top: `${el.y}px`,
                         width: `${el.w}px`,
                         height: `${el.h}px`,
                         transform: `rotate(${el.rotation || 0}deg)`,
-                        background: (el.type === 'codebox') ? 'transparent' : ((isSelected && el.type === 'webbox') ? undefined : 'transparent'),
-                        border: (el.type === 'codebox') ? 'none' : (isSelected ? undefined : 'none'),
-                        boxShadow: (el.type === 'codebox') ? 'none' : (isSelected ? undefined : 'none'),
-                        padding: 0
+                        transformOrigin: 'center center',
+                        boxSizing: 'border-box',
+                        ...(el.type === 'codebox' ? {} : {
+                          background: (isSelected && el.type === 'webbox') ? undefined : 'transparent',
+                          border: isSelected ? undefined : 'none',
+                          boxShadow: isSelected ? undefined : 'none'
+                        })
                       }}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -1724,9 +1731,8 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
                       }}
                       onContextMenu={(e) => handleElementContextMenu(e, el.id)}
                     >
-                      {/* Drag handle header — always in layout flow.
-                          CSS visibility:hidden hides it when naked without
-                          collapsing its height, so text position never jumps. */}
+                      {/* Drag handle header — NOT rendered for codebox (CodeBoxViewer handles its own header drag) */}
+                      {el.type !== 'codebox' && (
                       <div 
                         className="spatial-element-header"
                         onMouseDown={(e) => handleDragStart(e, el)}
@@ -1793,6 +1799,7 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
                           isSelected && <span className="text-[9px] text-indigo-500 font-bold">● Selected</span>
                         )}
                       </div>
+                      )}
 
                       {/* Element Body */}
                       {el.type === 'text' ? (
@@ -1892,14 +1899,22 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
                           onEditData={() => handleOpenChartEditor(el)}
                         />
                       ) : el.type === 'codebox' ? (
-                        <CodeBoxViewer
-                          element={el}
-                          isSelected={isSelected}
-                          onOpenEditor={() => setEditingCodeBoxId(el.id)}
-                          onUpdateContent={(updatedContent) => {
-                            setElements(prev => prev.map(item => item.id === el.id ? { ...item, content: updatedContent } : item));
+                        <div
+                          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'hidden' }}
+                          onMouseDown={(e) => {
+                            // only drag from top 36px bar inside CodeBoxViewer
+                            if (e.target.closest('.codebox-drag-handle')) handleDragStart(e, el);
                           }}
-                        />
+                        >
+                          <CodeBoxViewer
+                            element={el}
+                            isSelected={isSelected}
+                            onOpenEditor={() => setEditingCodeBoxId(el.id)}
+                            onUpdateContent={(updatedContent) => {
+                              setElements(prev => prev.map(item => item.id === el.id ? { ...item, content: updatedContent } : item));
+                            }}
+                          />
+                        </div>
                       ) : (
                         <div 
                           className="spatial-shape-container"
