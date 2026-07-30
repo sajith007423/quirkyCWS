@@ -2256,22 +2256,22 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
 
           {/* Canvas Elements */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-            <span style={{ fontSize: '9px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Canvas Elements</span>
+            <span style={{ fontSize: '9px', fontWeight: 700, color: 'var(--ui-label)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Canvas Elements</span>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px' }}>
-              <button type="button" onClick={handleAddTextbox} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '7px', borderRadius: '9px', background: '#4f46e5', color: '#fff', fontSize: '10px', fontWeight: 600, cursor: 'pointer', border: 'none' }}><Plus style={{ width: '11px', height: '11px' }} /> Add Textbox</button>
-              <button type="button" onClick={() => { if (fileInputRef.current) fileInputRef.current.click(); }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '7px', borderRadius: '9px', background: '#059669', color: '#fff', fontSize: '10px', fontWeight: 600, cursor: 'pointer', border: 'none' }}><ImageIcon style={{ width: '11px', height: '11px' }} /> Add Image</button>
-              <button type="button" onClick={handleAddWebBox} style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '7px', borderRadius: '9px', background: '#0f766e', color: '#fff', fontSize: '10px', fontWeight: 600, cursor: 'pointer', border: 'none' }}><Globe2 style={{ width: '11px', height: '11px' }} /> Add Web Box</button>
-              <button type="button" onClick={handleAdd3DBox} style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '7px', borderRadius: '9px', background: '#7c3aed', color: '#fff', fontSize: '10px', fontWeight: 600, cursor: 'pointer', border: 'none' }}><Box style={{ width: '11px', height: '11px' }} /> Add 3D Box</button>
-              <button type="button" onClick={handleAddPdfBox} style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '7px', borderRadius: '9px', background: '#dc2626', color: '#fff', fontSize: '10px', fontWeight: 600, cursor: 'pointer', border: 'none' }}><FileText style={{ width: '11px', height: '11px' }} /> Add PDF Box</button>
-              <button type="button" onClick={() => handleAddChartBox('bar')} style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '7px', borderRadius: '9px', background: '#0284c7', color: '#fff', fontSize: '10px', fontWeight: 600, cursor: 'pointer', border: 'none' }}><BarChart2 style={{ width: '11px', height: '11px' }} /> Add Chart</button>
+              <button type="button" onClick={handleAddTextbox} className="canvas-element-btn"><Plus style={{ width: '11px', height: '11px' }} /> Add Textbox</button>
+              <button type="button" onClick={() => { if (fileInputRef.current) fileInputRef.current.click(); }} className="canvas-element-btn primary"><ImageIcon style={{ width: '11px', height: '11px' }} /> Add Image</button>
+              <button type="button" onClick={handleAddWebBox} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><Globe2 style={{ width: '11px', height: '11px' }} /> Add Web Box</button>
+              <button type="button" onClick={handleAdd3DBox} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><Box style={{ width: '11px', height: '11px' }} /> Add 3D Box</button>
+              <button type="button" onClick={handleAddPdfBox} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><FileText style={{ width: '11px', height: '11px' }} /> Add PDF Box</button>
+              <button type="button" onClick={() => handleAddChartBox('bar')} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><BarChart2 style={{ width: '11px', height: '11px' }} /> Add Chart</button>
             </div>
-            <div style={{ background: '#f1f5f9', padding: '7px', borderRadius: '9px', border: '1px solid #e2e8f0' }}>
-              <span style={{ fontSize: '9px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', display: 'block', marginBottom: '5px' }}>Shapes</span>
-              <div style={{ display: 'flex', gap: '2px' }}>
-                <button type="button" onClick={() => handleAddShape('rectangle')} style={{ flex: 1, padding: '6px', borderRadius: '7px', background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Square style={{ width: '15px', height: '15px', color: '#475569' }} /></button>
-                <button type="button" onClick={() => handleAddShape('circle')} style={{ flex: 1, padding: '6px', borderRadius: '7px', background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Circle style={{ width: '15px', height: '15px', color: '#475569' }} /></button>
-                <button type="button" onClick={() => handleAddShape('triangle')} style={{ flex: 1, padding: '6px', borderRadius: '7px', background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Triangle style={{ width: '15px', height: '15px', color: '#475569' }} /></button>
-                <button type="button" onClick={() => handleAddShape('arrow')} style={{ flex: 1, padding: '6px', borderRadius: '7px', background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ArrowRight style={{ width: '15px', height: '15px', color: '#475569' }} /></button>
+            <div className="canvas-shapes-box">
+              <span style={{ fontSize: '9px', fontWeight: 700, color: 'var(--ui-label)', textTransform: 'uppercase', letterSpacing: '0.1em', display: 'block', marginBottom: '5px' }}>Shapes</span>
+              <div style={{ display: 'flex', gap: '4px' }}>
+                <button type="button" onClick={() => handleAddShape('rectangle')} className="canvas-shape-btn" title="Rectangle"><Square /></button>
+                <button type="button" onClick={() => handleAddShape('circle')} className="canvas-shape-btn" title="Circle"><Circle /></button>
+                <button type="button" onClick={() => handleAddShape('triangle')} className="canvas-shape-btn" title="Triangle"><Triangle /></button>
+                <button type="button" onClick={() => handleAddShape('arrow')} className="canvas-shape-btn" title="Arrow"><ArrowRight /></button>
               </div>
             </div>
           </div>
