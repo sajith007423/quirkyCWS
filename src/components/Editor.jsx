@@ -729,6 +729,22 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
     });
   };
 
+  const persistCurrentElements = (currentElements) => {
+    pushHistory(currentElements);
+    if (currentEditingId) {
+      const entryToEdit = entries.find(e => e.id === currentEditingId);
+      if (entryToEdit) {
+        onSaveEntry({
+          ...entryToEdit,
+          content: JSON.stringify(currentElements),
+          tags: tags,
+          links: selectedLinks,
+          title: title
+        });
+      }
+    }
+  };
+
   // Element Drag repositioning
   const handleDragStart = (e, el) => {
     e.preventDefault();
@@ -771,8 +787,8 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
       webBoxFrames.forEach((frame) => {
         frame.style.pointerEvents = '';
       });
-      // Push to history after drag ends
-      setElements(current => { pushHistory(current); return current; });
+      // Auto persist positions after drag ends
+      setElements(current => { persistCurrentElements(current); return current; });
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseup', handleMouseUp);
       window.removeEventListener('mouseup', handleMouseUp);
@@ -851,8 +867,8 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
       webBoxFrames.forEach((frame) => {
         frame.style.pointerEvents = '';
       });
-      // Push to history after resize ends
-      setElements(current => { pushHistory(current); return current; });
+      // Auto persist positions after resize ends
+      setElements(current => { persistCurrentElements(current); return current; });
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseup', handleMouseUp);
       window.removeEventListener('mouseup', handleMouseUp);
@@ -916,8 +932,8 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
       webBoxFrames.forEach((frame) => {
         frame.style.pointerEvents = '';
       });
-      // Push to history after rotation ends
-      setElements(current => { pushHistory(current); return current; });
+      // Auto persist positions after rotation ends
+      setElements(current => { persistCurrentElements(current); return current; });
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseup', handleMouseUp);
       window.removeEventListener('mouseup', handleMouseUp);
