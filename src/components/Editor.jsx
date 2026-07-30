@@ -1282,8 +1282,8 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
           const reader = new FileReader();
           reader.onload = (ev) => {
             const dataUrl = ev.target.result;
-            setElements(prev => prev.map(el => el.id === newPdfEl.id ? { ...el, url: dataUrl } : el));
             pdfBlobCacheRef.current[dataUrl] = blobUrl;
+            setElements(prev => prev.map(el => el.id === newPdfEl.id ? { ...el, dataUrl: dataUrl } : el));
           };
           reader.readAsDataURL(file);
         }

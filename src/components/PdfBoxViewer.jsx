@@ -8,15 +8,21 @@ export default function PdfBoxViewer({ url, currentPage = 1, width, height, onTo
   const canvasRef = useRef(null);
   const pdfDocRef = useRef(null);
   const renderTaskRef = useRef(null);
-  const [loading, setLoading] = useState(true);
+  const onTotalPagesKnownRef = useRef(onTotalPagesKnown);
+  const [isDocLoaded, setIsDocLoaded] = useState(false);
   const [error, setError] = useState(false);
 
-  // Load PDF Document
+  // Keep callback ref updated without triggering effect re-runs
+  useEffect(() => {
+    onTotalPagesKnownRef.current = onTotalPagesKnown;
+  }, [onTotalPagesKnown]);
+
+  // Load PDF Document ONCE per url
   useEffect(() => {
     let isCancelled = false;
     if (!url) return;
 
-    setLoading(true);
+    setIsDocLoaded(false);
     setError(false);
 
     const loadingTask = pdfjsLib.getDocument(url);
@@ -24,27 +30,27 @@ export default function PdfBoxViewer({ url, currentPage = 1, width, height, onTo
       .then((pdfDoc) => {
         if (isCancelled) return;
         pdfDocRef.current = pdfDoc;
-        if (onTotalPagesKnown) {
-          onTotalPagesKnown(pdfDoc.numPages);
+        if (onTotalPagesKnownRef.current) {
+          onTotalPagesKnownRef.current(pdfDoc.numPages);
         }
-        setLoading(false);
+        setIsDocLoaded(true);
       })
       .catch((err) => {
         console.error('Error loading PDF:', err);
         if (!isCancelled) {
           setError(true);
-          setLoading(false);
+          setIsDocLoaded(false);
         }
       });
 
     return () => {
       isCancelled = true;
     };
-  }, [url, onTotalPagesKnown]);
+  }, [url]);
 
-  // Render Single Page when currentPage, PDF doc, width, or height changes
+  // Render Single Page when currentPage, width, height, or document load status changes
   useEffect(() => {
-    if (!pdfDocRef.current || !canvasRef.current) return;
+    if (!isDocLoaded || !pdfDocRef.current || !canvasRef.current) return;
 
     const pageNumber = Math.max(1, Math.min(currentPage, pdfDocRef.current.numPages || 1));
 
@@ -57,7 +63,9 @@ export default function PdfBoxViewer({ url, currentPage = 1, width, height, onTo
 
       // Cancel previous render task if still running
       if (renderTaskRef.current) {
-        renderTaskRef.current.cancel();
+        try {
+          renderTaskRef.current.cancel();
+        } catch(e) {}
       }
 
       // Calculate scale to fit container width & height cleanly (magnified single page view)
@@ -67,7 +75,6 @@ export default function PdfBoxViewer({ url, currentPage = 1, width, height, onTo
 
       const scaleX = targetWidth / baseViewport.width;
       const scaleY = targetHeight / baseViewport.height;
-      // High-res pixel scale (DPR scale)
       const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1;
       const fitScale = Math.min(scaleX, scaleY) * dpr;
 
@@ -94,20 +101,22 @@ export default function PdfBoxViewer({ url, currentPage = 1, width, height, onTo
           }
         }
       );
+    }).catch(err => {
+      console.error('Error fetching page:', err);
     });
-  }, [currentPage, width, height, loading]);
+  }, [currentPage, width, height, isDocLoaded]);
 
   if (error) {
     return (
       <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-slate-900 text-slate-400 text-xs text-center">
-        <span>Unable to display PDF page</span>
+        <span>Unable to display PDF document</span>
       </div>
     );
   }
 
   return (
     <div className="pdfbox-canvas-container">
-      {loading && (
+      {!isDocLoaded && (
         <div className="pdfbox-canvas-loading">
           <div className="pdfbox-spinner" />
           <span>Loading page...</span>
