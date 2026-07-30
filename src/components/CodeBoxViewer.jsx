@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Play, Code, Check, RefreshCw, Copy, Terminal } from 'lucide-react';
 
-export default function CodeBoxViewer({ element, isSelected, onUpdateContent }) {
+export default function CodeBoxViewer({ element, isSelected, onUpdateContent, onOpenEditor }) {
   const codeContent = typeof element.content === 'object' && element.content !== null
     ? element.content
     : {
@@ -119,6 +119,21 @@ export default function CodeBoxViewer({ element, isSelected, onUpdateContent }) 
         </div>
 
         <div className="flex items-center gap-1.5">
+          {onOpenEditor && (
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); onOpenEditor(); }}
+              className="text-[10px] font-display font-semibold px-2 py-0.5 rounded-lg border transition-all hover:scale-105"
+              style={{
+                background: 'var(--ui-control)',
+                borderColor: 'var(--ui-border)',
+                color: 'var(--ui-text)'
+              }}
+            >
+              Edit Code
+            </button>
+          )}
+
           <button
             type="button"
             onClick={handleCopyCode}

@@ -8,8 +8,8 @@ import {
 } from 'lucide-react';
 import Pocket3DBox from './Pocket3DBox';
 import ChartBoxViewer from './ChartBoxViewer';
-import ChartEditorModal from './ChartEditorModal';
 import CodeBoxViewer from './CodeBoxViewer';
+import CodeBoxEditorModal from './CodeBoxEditorModal';
 
 export default function Editor({ activeCharacter, entries, onSaveEntry, editingEntryId, onClearEditingEntry }) {
   const [activeTab, setActiveTab] = useState('journal'); // journal, idea, gratitude, affirmation
@@ -61,6 +61,9 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
   // Chart JSON editor state
   const [editingChartId, setEditingChartId] = useState(null);
   const [chartJsonDraft, setChartJsonDraft] = useState('');
+
+  // Code Box modal editor state
+  const [editingCodeBoxId, setEditingCodeBoxId] = useState(null);
 
   const triggerLoadingSequence = (title, subtitle, onComplete) => {
     setLoadingModal({ visible: true, title, subtitle, progress: 15 });
@@ -1892,6 +1895,7 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
                         <CodeBoxViewer
                           element={el}
                           isSelected={isSelected}
+                          onOpenEditor={() => setEditingCodeBoxId(el.id)}
                           onUpdateContent={(updatedContent) => {
                             setElements(prev => prev.map(item => item.id === el.id ? { ...item, content: updatedContent } : item));
                           }}
@@ -2470,6 +2474,22 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
             setEditingChartId(null);
           }}
           onClose={() => setEditingChartId(null)}
+        />
+      )}
+
+      {/* Code Box Editor Modal */}
+      {editingCodeBoxId && (
+        <CodeBoxEditorModal
+          initialContent={elements.find(el => el.id === editingCodeBoxId)?.content}
+          onApply={(updatedContent) => {
+            setElements(prev => {
+              const next = prev.map(el => el.id === editingCodeBoxId ? { ...el, content: updatedContent } : el);
+              pushHistory(next);
+              return next;
+            });
+            setEditingCodeBoxId(null);
+          }}
+          onClose={() => setEditingCodeBoxId(null)}
         />
       )}
 
