@@ -210,7 +210,7 @@ body {
 /* Core Layout styles */
 .app-container {
   display: grid;
-  grid-template-columns: 290px 1fr 340px;
+  grid-template-columns: 290px 1fr;
   height: 100vh;
   width: 100vw;
   background-color: var(--bg-primary);

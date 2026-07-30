@@ -12,7 +12,6 @@ import {
   loadEntries, saveEntries
 } from './utils/storage';
 
-import Companion from './components/Companion';
 import Editor from './components/Editor';
 import GraphView from './components/GraphView';
 import SelectCharacter from './components/SelectCharacter';
@@ -322,10 +321,7 @@ export default function App() {
   }
 
   return (
-    <div
-      className={`app-container theme-${themeId}`}
-      style={activeTab === 'write' ? { gridTemplateColumns: '290px 1fr' } : {}}
-    >
+    <div className={`app-container theme-${themeId}`}>
       {/* Background Iridescent Glows */}
       <div className="glass-glow-light animate-spin-slow" style={{ top: '-10%', left: '10%', width: '400px', height: '400px', backgroundColor: 'rgba(167, 139, 250, 0.22)' }} />
       <div className="glass-glow-light" style={{ bottom: '-10%', right: '15%', width: '450px', height: '450px', backgroundColor: 'rgba(6, 182, 212, 0.22)' }} />
@@ -340,22 +336,13 @@ export default function App() {
         <span className="font-display font-bold text-sm tracking-widest text-slate-200">
           GEMSKW
         </span>
-        <button 
-          className="nav-toggle-btn" 
-          onClick={() => setCompanionOpen(true)}
-          style={{ color: activeCharacter.color }}
-        >
-          <span className="text-lg">{activeCharacter.avatar}</span>
-        </button>
+        <div className="w-5 h-5" />
       </header>
 
       {/* Responsive Overlay Backdrops */}
       <div 
-        className={`drawer-overlay ${(sidebarOpen || companionOpen) ? 'active' : ''}`}
-        onClick={() => {
-          setSidebarOpen(false);
-          setCompanionOpen(false);
-        }}
+        className={`drawer-overlay ${sidebarOpen ? 'active' : ''}`}
+        onClick={() => setSidebarOpen(false)}
       />
 
       {/* Sidebar Section */}
@@ -429,14 +416,6 @@ export default function App() {
             <Cpu className="w-4 h-4 text-violet-400" />
             AI Lobby
           </button>
-        </div>
-
-        {/* Workspace Companion in Left Sidebar */}
-        <div className="border-t border-slate-200/50 pt-4 mt-4">
-          <Companion 
-            activeCharacter={activeCharacter}
-            entries={entries}
-          />
         </div>
 
         {/* Categories entries history listing */}
@@ -651,17 +630,6 @@ export default function App() {
           </div>
         )}
       </main>
-
-      {/* Active Companion Sidebar — hidden on Creation Canvas since Editor has its own right panel */}
-      {activeTab !== 'write' && (
-        <aside className={`companion-bar ${companionOpen ? 'open' : ''}`}>
-          <Companion 
-            activeCharacter={activeCharacter}
-            entries={entries}
-            onPoke={() => setCompanionOpen(false)}
-          />
-        </aside>
-      )}
 
 
       {/* Workspace Deletion Warning Modal */}
