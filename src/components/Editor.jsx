@@ -144,8 +144,8 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
                 content: rawContent,
                 x: 40,
                 y: 40,
-                w: 680,
-                h: 350,
+                w: 280,
+                h: 140,
                 rotation: 0
               }]);
               setActiveElementId(initId);
@@ -164,8 +164,8 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
           content: '',
           x: 40,
           y: 40,
-          w: 680,
-          h: 350,
+          w: 280,
+          h: 140,
           rotation: 0
         }]);
         setActiveElementId(initId);
@@ -329,8 +329,8 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
       content: '',
       x: 40,
       y: 40,
-      w: 680,
-      h: 350,
+      w: 280,
+      h: 140,
       rotation: 0
     }]);
     setActiveElementId(initId);

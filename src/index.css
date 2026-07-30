@@ -2647,8 +2647,19 @@ body.canvas-show-active .canvas-show-board {
   transform: scale(1.03) !important;
 }
 
-.canvas-show-element {
+.canvas-show-element,
+.canvas-show-element.spatial-element,
+.canvas-show-board .spatial-element,
+.theme-dark .canvas-show-element,
+.theme-crimson .canvas-show-element,
+.theme-amethyst .canvas-show-element,
+.theme-light .canvas-show-element {
   cursor: default !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
 
 .canvas-show-element .spatial-element-header,
@@ -2662,7 +2673,12 @@ body.canvas-show-active .canvas-show-board {
 
 .canvas-show-textbox,
 .canvas-show-textbox *,
-.canvas-show-element .spatial-textbox {
+.canvas-show-board .spatial-textbox,
+.canvas-show-element .spatial-textbox,
+.theme-dark .canvas-show-textbox,
+.theme-crimson .canvas-show-textbox,
+.theme-amethyst .canvas-show-textbox,
+.theme-light .canvas-show-textbox {
   pointer-events: none !important;
   user-select: none !important;
   background: transparent !important;
