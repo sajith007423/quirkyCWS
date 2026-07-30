@@ -7,8 +7,8 @@ import {
   Trash2, Image as ImageIcon, Save, Square, Circle, Triangle, ArrowRight, FolderOpen, Edit3, Globe2, Box, Maximize2, Sparkles, BarChart2, PieChart, TrendingUp
 } from 'lucide-react';
 import Pocket3DBox from './Pocket3DBox';
-import PdfBoxViewer from './PdfBoxViewer';
 import ChartBoxViewer from './ChartBoxViewer';
+import ChartEditorModal from './ChartEditorModal';
 
 export default function Editor({ activeCharacter, entries, onSaveEntry, editingEntryId, onClearEditingEntry }) {
   const [activeTab, setActiveTab] = useState('journal'); // journal, idea, gratitude, affirmation
@@ -2419,46 +2419,20 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
         </div>
       )}
 
-      {/* Chart JSON Editor Modal */}
+      {/* Visual Chart Builder Modal */}
       {editingChartId && (
-        <div className="webbox-editor-overlay">
-          <div className="webbox-editor-card" style={{ maxWidth: '520px' }}>
-            <div className="webbox-editor-header">
-              <div>
-                <h3>Edit Chart Data (JSON)</h3>
-                <p>Modify chartType ('bar', 'line', 'pie'), title, labels, values, or colors.</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => { setEditingChartId(null); setChartJsonDraft(''); }}
-                className="webbox-editor-close"
-                title="Close"
-              >
-                <X style={{ width: '16px', height: '16px' }} />
-              </button>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '16px' }}>
-              <label style={{ fontSize: '11px', color: '#94a3b8', fontFamily: 'monospace' }}>JSON Configuration:</label>
-              <textarea
-                value={chartJsonDraft}
-                onChange={(e) => setChartJsonDraft(e.target.value)}
-                spellCheck={false}
-                rows={12}
-                style={{ width: '100%', fontFamily: 'monospace', fontSize: '11px', background: '#0f172a', color: '#38bdf8', padding: '12px', borderRadius: '8px', border: '1px solid #334155', outline: 'none' }}
-              />
-            </div>
-
-            <div className="webbox-editor-actions">
-              <button type="button" onClick={() => { setEditingChartId(null); setChartJsonDraft(''); }}>
-                Cancel
-              </button>
-              <button type="button" onClick={handleApplyChartJson}>
-                Apply Chart Data
-              </button>
-            </div>
-          </div>
-        </div>
+        <ChartEditorModal
+          initialData={elements.find(el => el.id === editingChartId)?.content}
+          onSave={(formattedData) => {
+            setElements(prev => {
+              const next = prev.map(el => el.id === editingChartId ? { ...el, content: formattedData } : el);
+              pushHistory(next);
+              return next;
+            });
+            setEditingChartId(null);
+          }}
+          onClose={() => setEditingChartId(null)}
+        />
       )}
 
       {/* Glassmorphic context menu for elements & canvas right-click actions */}

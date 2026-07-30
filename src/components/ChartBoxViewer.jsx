@@ -165,7 +165,7 @@ export default function ChartBoxViewer({ element, isSelected, onEditData }) {
             onClick={(e) => { e.stopPropagation(); onEditData(); }}
             className="text-[10px] font-display font-semibold text-cyan-400 hover:text-cyan-300 px-2 py-0.5 rounded bg-cyan-950/60 border border-cyan-800/60 transition-all hover:scale-105"
           >
-            Edit JSON
+            Edit Chart
           </button>
         )}
       </div>
