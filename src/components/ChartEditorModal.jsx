@@ -4,16 +4,15 @@ import ChartBoxViewer from './ChartBoxViewer';
 
 const PALETTES = [
   { name: 'Electric Indigo', colors: ['#6366f1', '#06b6d4', '#10b981', '#fbbf24', '#f43f5e'] },
-  { name: 'Sunset Warmth', colors: ['#f43f5e', '#f97316', '#fbbf24', '#a855f7', '#ec4899'] },
+  { name: 'Sunset Crimson', colors: ['#e11d48', '#f97316', '#fbbf24', '#a855f7', '#ec4899'] },
   { name: 'Emerald Fresh', colors: ['#10b981', '#06b6d4', '#3b82f6', '#8b5cf6', '#14b8a6'] },
-  { name: 'Cyan Pulse', colors: ['#06b6d4', '#3b82f6', '#6366f1', '#a855f7', '#d946ef'] }
+  { name: 'Violet Amethyst', colors: ['#a855f7', '#06b6d4', '#6366f1', '#ec4899', '#f43f5e'] }
 ];
 
 export default function ChartEditorModal({ initialData, onSave, onClose }) {
   const [title, setTitle] = useState(initialData?.title || 'Data Metrics');
   const [chartType, setChartType] = useState(initialData?.chartType || 'bar');
   
-  // Rows: [{ label: 'Q1', value: 45, color: '#6366f1' }, ...]
   const [rows, setRows] = useState(() => {
     const labels = initialData?.labels || ['Q1', 'Q2', 'Q3', 'Q4'];
     const values = initialData?.values || [45, 80, 95, 120];
@@ -27,7 +26,6 @@ export default function ChartEditorModal({ initialData, onSave, onClose }) {
     }));
   });
 
-  // Apply a preset color palette across rows
   const handleApplyPalette = (paletteColors) => {
     setRows(prev => prev.map((row, idx) => ({
       ...row,
@@ -35,7 +33,6 @@ export default function ChartEditorModal({ initialData, onSave, onClose }) {
     })));
   };
 
-  // Add a new row
   const handleAddRow = () => {
     const defaultColors = ['#6366f1', '#06b6d4', '#10b981', '#fbbf24', '#f43f5e'];
     setRows(prev => [
@@ -49,21 +46,15 @@ export default function ChartEditorModal({ initialData, onSave, onClose }) {
     ]);
   };
 
-  // Update specific row
   const handleUpdateRow = (id, key, val) => {
     setRows(prev => prev.map(row => row.id === id ? { ...row, [key]: val } : row));
   };
 
-  // Delete row
   const handleDeleteRow = (id) => {
-    if (rows.length <= 1) {
-      alert("Chart requires at least 1 data row.");
-      return;
-    }
+    if (rows.length <= 1) return;
     setRows(prev => prev.filter(r => r.id !== id));
   };
 
-  // Prepare payload for save
   const handleSave = () => {
     const formattedData = {
       title: title.trim() || 'Data Chart',
@@ -75,7 +66,6 @@ export default function ChartEditorModal({ initialData, onSave, onClose }) {
     onSave(formattedData);
   };
 
-  // Synthetic element for live preview inside modal
   const previewElement = {
     w: 380,
     h: 240,
@@ -90,48 +80,49 @@ export default function ChartEditorModal({ initialData, onSave, onClose }) {
 
   return (
     <div className="webbox-editor-overlay animate-fadeIn">
-      <div className="webbox-editor-card max-w-4xl w-full bg-slate-900/95 border-slate-800 text-slate-100 flex flex-col gap-5 rounded-3xl p-6 shadow-2xl overflow-hidden max-h-[90vh]">
+      <div className="chart-builder-card max-w-4xl w-full flex flex-col gap-5 rounded-3xl p-6 shadow-2xl overflow-hidden max-h-[90vh]">
         
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+        <div className="flex items-center justify-between border-b pb-4" style={{ borderColor: 'var(--ui-border, rgba(255,255,255,0.15))' }}>
           <div>
-            <h3 className="font-display font-bold text-lg text-slate-100 flex items-center gap-2">
-              <BarChart2 className="w-5 h-5 text-cyan-400" /> Visual Chart Builder
+            <h3 className="font-display font-bold text-lg flex items-center gap-2" style={{ color: 'var(--ui-text)' }}>
+              <BarChart2 className="w-5 h-5" style={{ color: 'var(--ui-primary, #6366f1)' }} /> Visual Chart Builder
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Customize chart types, labels, numerical values, and colors visually.
+            <p className="text-xs mt-0.5" style={{ color: 'var(--ui-muted)' }}>
+              Customize chart types, labels, numerical values, and colors visually to blend with your active theme.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 transition-all"
+            className="p-2 rounded-xl border transition-all hover:scale-105"
+            style={{
+              background: 'var(--ui-control)',
+              borderColor: 'var(--ui-border)',
+              color: 'var(--ui-text)'
+            }}
             title="Close"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Modal Content Grid: Controls Left, Live Preview Right */}
+        {/* Modal Content Grid */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 overflow-y-auto pr-1">
           
           {/* LEFT COLUMN: Controls & Table Editor */}
           <div className="md:col-span-7 flex flex-col gap-5">
             
-            {/* Chart Type Selector */}
+            {/* Chart Style Selector */}
             <div className="flex flex-col gap-2">
-              <label className="text-xs font-display font-semibold text-slate-400 uppercase tracking-wider">
-                Chart Style
-              </label>
+              <span className="chart-section-title">
+                CHART STYLE
+              </span>
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => setChartType('bar')}
-                  className={`p-3 rounded-2xl border text-xs font-display font-bold flex items-center justify-center gap-2 transition-all ${
-                    chartType === 'bar' 
-                      ? 'bg-cyan-950/80 border-cyan-500 text-cyan-300 shadow-md' 
-                      : 'bg-slate-800/40 border-slate-700/60 text-slate-400 hover:text-slate-200'
-                  }`}
+                  className={`chart-type-btn ${chartType === 'bar' ? 'active' : ''}`}
                 >
                   <BarChart2 className="w-4 h-4" /> Bar Chart
                 </button>
@@ -139,11 +130,7 @@ export default function ChartEditorModal({ initialData, onSave, onClose }) {
                 <button
                   type="button"
                   onClick={() => setChartType('line')}
-                  className={`p-3 rounded-2xl border text-xs font-display font-bold flex items-center justify-center gap-2 transition-all ${
-                    chartType === 'line' 
-                      ? 'bg-indigo-950/80 border-indigo-500 text-indigo-300 shadow-md' 
-                      : 'bg-slate-800/40 border-slate-700/60 text-slate-400 hover:text-slate-200'
-                  }`}
+                  className={`chart-type-btn ${chartType === 'line' ? 'active' : ''}`}
                 >
                   <TrendingUp className="w-4 h-4" /> Line Chart
                 </button>
@@ -151,11 +138,7 @@ export default function ChartEditorModal({ initialData, onSave, onClose }) {
                 <button
                   type="button"
                   onClick={() => setChartType('pie')}
-                  className={`p-3 rounded-2xl border text-xs font-display font-bold flex items-center justify-center gap-2 transition-all ${
-                    chartType === 'pie' 
-                      ? 'bg-amber-950/80 border-amber-500 text-amber-300 shadow-md' 
-                      : 'bg-slate-800/40 border-slate-700/60 text-slate-400 hover:text-slate-200'
-                  }`}
+                  className={`chart-type-btn ${chartType === 'pie' ? 'active' : ''}`}
                 >
                   <PieChart className="w-4 h-4" /> Pie Chart
                 </button>
@@ -164,30 +147,30 @@ export default function ChartEditorModal({ initialData, onSave, onClose }) {
 
             {/* Chart Title Input */}
             <div className="flex flex-col gap-2">
-              <label className="text-xs font-display font-semibold text-slate-400 uppercase tracking-wider">
-                Chart Title
-              </label>
+              <span className="chart-section-title">
+                CHART TITLE
+              </span>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Sales Metrics 2026"
-                className="ai-input-styled px-4 py-2.5 rounded-xl bg-slate-950 border-slate-800 text-slate-100 font-sans text-xs focus:border-cyan-500 outline-none"
+                placeholder="e.g. Performance Metrics 2026"
+                className="chart-input-field"
               />
             </div>
 
             {/* Preset Color Palettes */}
             <div className="flex flex-col gap-2">
-              <label className="text-xs font-display font-semibold text-slate-400 uppercase tracking-wider">
-                Color Preset Palettes
-              </label>
+              <span className="chart-section-title">
+                COLOR PRESET PALETTES
+              </span>
               <div className="flex flex-wrap gap-2">
                 {PALETTES.map((pal, idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => handleApplyPalette(pal.colors)}
-                    className="px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700 hover:border-cyan-500 text-[11px] font-display text-slate-300 flex items-center gap-2 transition-all hover:scale-105"
+                    className="chart-palette-pill"
                   >
                     <span>{pal.name}</span>
                     <div className="flex gap-1">
@@ -201,15 +184,15 @@ export default function ChartEditorModal({ initialData, onSave, onClose }) {
             </div>
 
             {/* Data Rows Table Editor */}
-            <div className="flex flex-col gap-2.5 border-t border-slate-800 pt-4">
+            <div className="flex flex-col gap-2.5 border-t pt-4" style={{ borderColor: 'var(--ui-border, rgba(255,255,255,0.1))' }}>
               <div className="flex items-center justify-between">
-                <label className="text-xs font-display font-semibold text-slate-400 uppercase tracking-wider">
-                  Data Values Table
-                </label>
+                <span className="chart-section-title">
+                  DATA VALUES TABLE
+                </span>
                 <button
                   type="button"
                   onClick={handleAddRow}
-                  className="px-3 py-1 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-display font-bold flex items-center gap-1 transition-all shadow-sm"
+                  className="chart-add-row-btn"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add Row
                 </button>
@@ -218,8 +201,8 @@ export default function ChartEditorModal({ initialData, onSave, onClose }) {
               {/* Rows List */}
               <div className="flex flex-col gap-2 max-h-[220px] overflow-y-auto pr-1">
                 {rows.map((row, index) => (
-                  <div key={row.id} className="flex items-center gap-2 p-2 rounded-xl bg-slate-950/80 border border-slate-800/80">
-                    <span className="text-[10px] font-mono text-slate-500 w-5 text-center">{index + 1}</span>
+                  <div key={row.id} className="chart-data-row">
+                    <span className="text-[10px] font-mono opacity-60 w-5 text-center">{index + 1}</span>
                     
                     {/* Label Input */}
                     <input
@@ -227,7 +210,7 @@ export default function ChartEditorModal({ initialData, onSave, onClose }) {
                       value={row.label}
                       onChange={(e) => handleUpdateRow(row.id, 'label', e.target.value)}
                       placeholder="Label name"
-                      className="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-100 text-xs outline-none focus:border-cyan-500"
+                      className="chart-row-input flex-1"
                     />
 
                     {/* Numerical Value Input */}
@@ -236,7 +219,7 @@ export default function ChartEditorModal({ initialData, onSave, onClose }) {
                       value={row.value}
                       onChange={(e) => handleUpdateRow(row.id, 'value', e.target.value)}
                       placeholder="Value"
-                      className="w-24 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-cyan-300 font-mono text-xs outline-none focus:border-cyan-500 text-right"
+                      className="chart-row-input w-24 text-right font-mono"
                     />
 
                     {/* Color Picker */}
@@ -244,19 +227,21 @@ export default function ChartEditorModal({ initialData, onSave, onClose }) {
                       type="color"
                       value={row.color}
                       onChange={(e) => handleUpdateRow(row.id, 'color', e.target.value)}
-                      className="w-8 h-8 rounded-lg border-0 cursor-pointer bg-transparent"
+                      className="w-8 h-8 rounded-xl border-0 cursor-pointer bg-transparent"
                       title="Row color"
                     />
 
                     {/* Delete Row */}
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteRow(row.id)}
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-950/40 transition-all"
-                      title="Delete row"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    {rows.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteRow(row.id)}
+                        className="p-2 rounded-xl text-rose-400 hover:bg-rose-950/40 transition-all border border-transparent hover:border-rose-800/60"
+                        title="Delete row"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>
@@ -264,30 +249,35 @@ export default function ChartEditorModal({ initialData, onSave, onClose }) {
 
           </div>
 
-          {/* RIGHT COLUMN: Real-Time Live Preview */}
+          {/* RIGHT COLUMN: Live Preview */}
           <div className="md:col-span-5 flex flex-col gap-3">
-            <label className="text-xs font-display font-semibold text-slate-400 uppercase tracking-wider">
-              Live Chart Preview
-            </label>
-            <div className="flex-1 min-h-[260px] p-4 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center relative overflow-hidden">
+            <span className="chart-section-title">
+              LIVE CHART PREVIEW
+            </span>
+            <div className="flex-1 min-h-[260px] p-4 rounded-2xl border flex items-center justify-center relative overflow-hidden shadow-inner"
+              style={{
+                background: 'var(--ui-surface, rgba(15, 23, 42, 0.5))',
+                borderColor: 'var(--ui-border, rgba(255, 255, 255, 0.15))'
+              }}
+            >
               <ChartBoxViewer
                 element={previewElement}
                 isSelected={false}
               />
             </div>
-            <p className="text-[11px] text-slate-500 font-mono text-center">
-              Changes reflect live on preview above before saving to spatial canvas.
+            <p className="text-[10px] font-mono text-center opacity-70" style={{ color: 'var(--ui-muted)' }}>
+              Changes reflect live on preview above before saving to canvas.
             </p>
           </div>
 
         </div>
 
         {/* Modal Actions */}
-        <div className="flex items-center justify-end gap-3 border-t border-slate-800 pt-4">
+        <div className="flex items-center justify-end gap-3 border-t pt-4" style={{ borderColor: 'var(--ui-border, rgba(255,255,255,0.15))' }}>
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-display font-semibold transition-all"
+            className="chart-action-btn secondary"
           >
             Cancel
           </button>
@@ -295,7 +285,7 @@ export default function ChartEditorModal({ initialData, onSave, onClose }) {
           <button
             type="button"
             onClick={handleSave}
-            className="px-6 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-display font-bold flex items-center gap-2 shadow-lg transition-all hover:scale-105"
+            className="chart-action-btn primary"
           >
             <Check className="w-4 h-4" /> Save Chart to Canvas
           </button>

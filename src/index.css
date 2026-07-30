@@ -2482,6 +2482,171 @@ body.canvas-show-active .canvas-show-board {
   padding: 0 !important;
 }
 
+/* Visual Chart Builder Modal Styles - Theme Adaptive */
+.chart-builder-card {
+  background: var(--ui-surface-strong, #0f172a) !important;
+  border: 1.5px solid var(--ui-border-strong, #334155) !important;
+  color: var(--ui-text, #f8fafc) !important;
+  backdrop-filter: blur(25px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(25px) saturate(180%) !important;
+}
+
+.chart-section-title {
+  font-family: var(--font-display) !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.12em !important;
+  color: var(--ui-label, #94a3b8) !important;
+}
+
+.chart-type-btn {
+  padding: 10px 14px !important;
+  border-radius: 16px !important;
+  border: 1.5px solid var(--ui-border, #334155) !important;
+  background: var(--ui-control, #1e293b) !important;
+  color: var(--ui-muted, #94a3b8) !important;
+  font-family: var(--font-display) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  transition: var(--transition-kinetic) !important;
+  cursor: pointer !important;
+}
+
+.chart-type-btn:hover {
+  background: var(--ui-control-hover, #334155) !important;
+  color: var(--ui-text, #f8fafc) !important;
+  border-color: var(--ui-border-strong, #475569) !important;
+}
+
+.chart-type-btn.active {
+  background: var(--ui-primary, #6366f1) !important;
+  border-color: var(--ui-primary, #6366f1) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+}
+
+.chart-input-field {
+  width: 100% !important;
+  padding: 10px 14px !important;
+  border-radius: 14px !important;
+  background: var(--ui-control, #0f172a) !important;
+  border: 1.5px solid var(--ui-border, #334155) !important;
+  color: var(--ui-text, #f8fafc) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  outline: none !important;
+  transition: var(--transition-kinetic) !important;
+}
+
+.chart-input-field:focus {
+  border-color: var(--ui-border-strong, #6366f1) !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important;
+}
+
+.chart-palette-pill {
+  padding: 6px 12px !important;
+  border-radius: 14px !important;
+  background: var(--ui-control, #1e293b) !important;
+  border: 1px solid var(--ui-border, #334155) !important;
+  color: var(--ui-text, #f8fafc) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  cursor: pointer !important;
+  transition: var(--transition-kinetic) !important;
+}
+
+.chart-palette-pill:hover {
+  border-color: var(--ui-primary, #6366f1) !important;
+  transform: translateY(-1px) !important;
+}
+
+.chart-add-row-btn {
+  padding: 5px 12px !important;
+  border-radius: 12px !important;
+  background: var(--ui-primary, #6366f1) !important;
+  border: 1px solid var(--ui-primary, #6366f1) !important;
+  color: #ffffff !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  cursor: pointer !important;
+  transition: var(--transition-kinetic) !important;
+}
+
+.chart-add-row-btn:hover {
+  background: var(--ui-primary-hover, #4f46e5) !important;
+  transform: scale(1.03) !important;
+}
+
+.chart-data-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 6px 10px !important;
+  border-radius: 14px !important;
+  background: var(--ui-control, #0f172a) !important;
+  border: 1px solid var(--ui-border, #1e293b) !important;
+}
+
+.chart-row-input {
+  padding: 6px 10px !important;
+  border-radius: 10px !important;
+  background: var(--ui-surface, #1e293b) !important;
+  border: 1px solid var(--ui-border, #334155) !important;
+  color: var(--ui-text, #f8fafc) !important;
+  font-size: 11px !important;
+  outline: none !important;
+}
+
+.chart-row-input:focus {
+  border-color: var(--ui-primary, #6366f1) !important;
+}
+
+.chart-action-btn {
+  padding: 10px 20px !important;
+  border-radius: 16px !important;
+  font-family: var(--font-display) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  cursor: pointer !important;
+  transition: var(--transition-kinetic) !important;
+}
+
+.chart-action-btn.secondary {
+  background: var(--ui-control, #1e293b) !important;
+  border: 1.5px solid var(--ui-border, #334155) !important;
+  color: var(--ui-text, #f8fafc) !important;
+}
+
+.chart-action-btn.secondary:hover {
+  background: var(--ui-control-hover, #334155) !important;
+}
+
+.chart-action-btn.primary {
+  background: var(--ui-primary, #6366f1) !important;
+  border: 1.5px solid var(--ui-primary, #6366f1) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2) !important;
+}
+
+.chart-action-btn.primary:hover {
+  background: var(--ui-primary-hover, #4f46e5) !important;
+  transform: scale(1.03) !important;
+}
+
 .canvas-show-element {
   cursor: default !important;
 }

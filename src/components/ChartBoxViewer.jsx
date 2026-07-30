@@ -5,7 +5,7 @@ export default function ChartBoxViewer({ element, isSelected, onEditData }) {
     ? element.content
     : {
         title: 'Quarterly Metrics ($k)',
-        chartType: 'bar', // 'bar', 'line', 'pie'
+        chartType: 'bar',
         labels: ['Q1', 'Q2', 'Q3', 'Q4'],
         values: [45, 78, 92, 120],
         colors: ['#6366f1', '#06b6d4', '#10b981', '#fbbf24']
@@ -31,8 +31,8 @@ export default function ChartBoxViewer({ element, isSelected, onEditData }) {
           const y = height - (ratio * (height - 30)) - 20;
           return (
             <g key={i}>
-              <line x1="0" y1={y} x2={width} y2={y} stroke="rgba(255,255,255,0.08)" strokeDasharray="3 3" />
-              <text x="0" y={y - 3} fill="#94a3b8" fontSize="9" fontFamily="sans-serif">
+              <line x1="0" y1={y} x2={width} y2={y} stroke="currentColor" strokeOpacity="0.12" strokeDasharray="3 3" />
+              <text x="0" y={y - 3} fill="currentColor" opacity="0.6" fontSize="9" fontFamily="sans-serif">
                 {Math.round(maxValue * ratio)}
               </text>
             </g>
@@ -58,10 +58,10 @@ export default function ChartBoxViewer({ element, isSelected, onEditData }) {
                 opacity="0.9"
                 className="hover:opacity-100 transition-opacity"
               />
-              <text x={x + barWidth / 2} y={y - 6} fill="#f8fafc" fontSize="10" fontWeight="bold" textAnchor="middle">
+              <text x={x + barWidth / 2} y={y - 6} fill="currentColor" fontSize="10" fontWeight="bold" textAnchor="middle">
                 {val}
               </text>
-              <text x={x + barWidth / 2} y={height - 4} fill="#cbd5e1" fontSize="10" textAnchor="middle">
+              <text x={x + barWidth / 2} y={height - 4} fill="currentColor" opacity="0.8" fontSize="10" textAnchor="middle">
                 {labels[idx] || ''}
               </text>
             </g>
@@ -87,21 +87,21 @@ export default function ChartBoxViewer({ element, isSelected, onEditData }) {
         {[0, 0.5, 1].map((ratio, i) => {
           const y = height - (ratio * (height - 40)) - 20;
           return (
-            <line key={i} x1="0" y1={y} x2={width} y2={y} stroke="rgba(255,255,255,0.08)" strokeDasharray="3 3" />
+            <line key={i} x1="0" y1={y} x2={width} y2={y} stroke="currentColor" strokeOpacity="0.12" strokeDasharray="3 3" />
           );
         })}
 
         {/* Path line */}
-        <path d={pathD} fill="none" stroke="#06b6d4" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={pathD} fill="none" stroke="var(--ui-primary, #06b6d4)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
 
         {/* Points & Labels */}
         {points.map((pt, idx) => (
           <g key={idx}>
-            <circle cx={pt.x} cy={pt.y} r="5" fill="#38bdf8" stroke="#0f172a" strokeWidth="2" />
-            <text x={pt.x} y={pt.y - 10} fill="#f8fafc" fontSize="10" fontWeight="bold" textAnchor="middle">
+            <circle cx={pt.x} cy={pt.y} r="5" fill="var(--ui-primary, #38bdf8)" stroke="var(--ui-surface-strong, #0f172a)" strokeWidth="2" />
+            <text x={pt.x} y={pt.y - 10} fill="currentColor" fontSize="10" fontWeight="bold" textAnchor="middle">
               {pt.val}
             </text>
-            <text x={pt.x} y={height - 4} fill="#cbd5e1" fontSize="10" textAnchor="middle">
+            <text x={pt.x} y={height - 4} fill="currentColor" opacity="0.8" fontSize="10" textAnchor="middle">
               {pt.label}
             </text>
           </g>
@@ -143,7 +143,7 @@ export default function ChartBoxViewer({ element, isSelected, onEditData }) {
               fill={color}
               opacity="0.9"
               className="hover:opacity-100 transition-opacity cursor-pointer"
-              stroke="rgba(15,23,42,0.6)"
+              stroke="var(--ui-surface-strong, rgba(15,23,42,0.6))"
               strokeWidth="2"
             />
           );
@@ -153,17 +153,28 @@ export default function ChartBoxViewer({ element, isSelected, onEditData }) {
   };
 
   return (
-    <div className="spatial-chartbox-container flex flex-col w-full h-full p-3 bg-slate-900/40 backdrop-blur-md rounded-2xl border border-slate-700/60 shadow-lg select-none overflow-hidden">
+    <div className="spatial-chartbox-container flex flex-col w-full h-full p-3 rounded-2xl border shadow-lg select-none overflow-hidden"
+      style={{
+        background: 'var(--ui-surface, rgba(15, 23, 42, 0.4))',
+        borderColor: 'var(--ui-border, rgba(255, 255, 255, 0.2))',
+        color: 'var(--ui-text, #f8fafc)'
+      }}
+    >
       {/* Chart Title Bar */}
-      <div className="flex items-center justify-between border-b border-slate-700/50 pb-2 mb-2">
-        <h4 className="font-display font-bold text-xs text-slate-100 truncate pr-2">
+      <div className="flex items-center justify-between border-b pb-2 mb-2" style={{ borderColor: 'var(--ui-border, rgba(255,255,255,0.1))' }}>
+        <h4 className="font-display font-bold text-xs truncate pr-2" style={{ color: 'var(--ui-text, #f8fafc)' }}>
           {chartData.title || 'Data Chart Widget'}
         </h4>
         {onEditData && (
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onEditData(); }}
-            className="text-[10px] font-display font-semibold text-cyan-400 hover:text-cyan-300 px-2 py-0.5 rounded bg-cyan-950/60 border border-cyan-800/60 transition-all hover:scale-105"
+            className="text-[10px] font-display font-semibold px-2.5 py-1 rounded-xl transition-all hover:scale-105"
+            style={{
+              background: 'var(--ui-primary, #6366f1)',
+              color: '#ffffff',
+              border: 'none'
+            }}
           >
             Edit Chart
           </button>
