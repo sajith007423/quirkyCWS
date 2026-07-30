@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, Play, Code, Check, Copy, Terminal, RefreshCw, Send } from 'lucide-react';
 
 export default function CodeBoxEditorModal({ initialContent, onApply, onClose }) {
@@ -8,6 +8,14 @@ export default function CodeBoxEditorModal({ initialContent, onApply, onClose })
   const [consoleInput, setConsoleInput] = useState('');
   const [copied, setCopied] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
+
+  const modalConsoleEndRef = useRef(null);
+
+  useEffect(() => {
+    if (modalConsoleEndRef.current) {
+      modalConsoleEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [output]);
 
   const handleRunCode = () => {
     setIsRunning(true);
@@ -188,7 +196,7 @@ export default function CodeBoxEditorModal({ initialContent, onApply, onClose })
               </span>
             </div>
 
-            {/* Terminal Window Frame */}
+            {/* Scrollable Terminal Window Frame */}
             <div className="flex-1 min-h-[280px] p-3.5 rounded-2xl border flex flex-col justify-between font-mono text-xs overflow-hidden shadow-inner"
               style={{
                 background: 'rgba(0, 0, 0, 0.65)',
@@ -196,11 +204,12 @@ export default function CodeBoxEditorModal({ initialContent, onApply, onClose })
                 color: '#a7f3d0'
               }}
             >
-              {/* Terminal Logs Output Stream */}
-              <div className="flex-1 overflow-y-auto pr-1">
+              {/* Terminal Logs Output Stream (Scrollable) */}
+              <div className="flex-1 overflow-y-auto min-h-0 pr-1 select-text">
                 <pre className="whitespace-pre-wrap font-mono text-[11px] leading-relaxed">
                   {output || '// Terminal logs ready. Click "Run Code" to execute.'}
                 </pre>
+                <div ref={modalConsoleEndRef} />
               </div>
 
               {/* Live Terminal Input Line */}

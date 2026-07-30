@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Play, Code, Check, RefreshCw, Copy, Terminal, Send } from 'lucide-react';
 
 export default function CodeBoxViewer({ element, isSelected, onUpdateContent, onOpenEditor }) {
@@ -17,6 +17,8 @@ export default function CodeBoxViewer({ element, isSelected, onUpdateContent, on
   const [copied, setCopied] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
 
+  const consoleEndRef = useRef(null);
+
   useEffect(() => {
     if (typeof element.content === 'object' && element.content !== null) {
       setLanguage(element.content.language || 'javascript');
@@ -24,6 +26,13 @@ export default function CodeBoxViewer({ element, isSelected, onUpdateContent, on
       setOutput(element.content.output || '');
     }
   }, [element.content]);
+
+  // Auto scroll console to bottom on output update
+  useEffect(() => {
+    if (consoleEndRef.current) {
+      consoleEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [output]);
 
   // Execute Code safely
   const handleRunCode = () => {
@@ -165,7 +174,7 @@ export default function CodeBoxViewer({ element, isSelected, onUpdateContent, on
         </div>
       </div>
 
-      {/* Terminal Console Only View (Pure Console Output + Live Prompt Line) */}
+      {/* Scrollable Terminal Console */}
       <div className="flex-1 flex flex-col justify-between p-2.5 rounded-xl font-mono text-xs overflow-hidden border shadow-inner"
         style={{
           background: 'rgba(0, 0, 0, 0.65)',
@@ -173,11 +182,12 @@ export default function CodeBoxViewer({ element, isSelected, onUpdateContent, on
           color: '#a7f3d0'
         }}
       >
-        {/* Terminal Output Stream */}
-        <div className="flex-1 overflow-y-auto pr-1">
+        {/* Terminal Output Stream (Scrollable) */}
+        <div className="flex-1 overflow-y-auto min-h-0 pr-1 select-text">
           <pre className="whitespace-pre-wrap font-mono text-[11px] leading-relaxed">
             {output || '// Run script or type command below...'}
           </pre>
+          <div ref={consoleEndRef} />
         </div>
 
         {/* Live Terminal Input Prompt */}
