@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Play, Code, Check, RefreshCw, Copy, Terminal } from 'lucide-react';
+import { Play, Code, Check, RefreshCw, Copy, Terminal, Send } from 'lucide-react';
 
 export default function CodeBoxViewer({ element, isSelected, onUpdateContent, onOpenEditor }) {
   const codeContent = typeof element.content === 'object' && element.content !== null
@@ -7,16 +7,16 @@ export default function CodeBoxViewer({ element, isSelected, onUpdateContent, on
     : {
         language: 'javascript',
         code: '// JavaScript Live Playground\nconst numbers = [10, 25, 45, 80];\nconst sum = numbers.reduce((a, b) => a + b, 0);\nconsole.log("Array:", numbers);\nconsole.log("Total Sum:", sum);',
-        output: ''
+        output: '1. Spatial Canvas\n2. Interactive Decks\n3. Data Charts\n4. Code Box'
       };
 
   const [language, setLanguage] = useState(codeContent.language || 'javascript');
   const [code, setCode] = useState(codeContent.code || '');
   const [output, setOutput] = useState(codeContent.output || '');
+  const [consoleInput, setConsoleInput] = useState('');
   const [copied, setCopied] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
 
-  // Sync state if element props update
   useEffect(() => {
     if (typeof element.content === 'object' && element.content !== null) {
       setLanguage(element.content.language || 'javascript');
@@ -25,7 +25,7 @@ export default function CodeBoxViewer({ element, isSelected, onUpdateContent, on
     }
   }, [element.content]);
 
-  // Execute Code safely inside sandboxed runner
+  // Execute Code safely
   const handleRunCode = () => {
     setIsRunning(true);
     let logs = [];
@@ -42,31 +42,22 @@ export default function CodeBoxViewer({ element, isSelected, onUpdateContent, on
           const runFn = new Function('console', code);
           const result = runFn(customConsole);
           if (result !== undefined) {
-            logs.push(`➡ Output: ${typeof result === 'object' ? JSON.stringify(result) : String(result)}`);
+            logs.push(`➡ ${typeof result === 'object' ? JSON.stringify(result) : String(result)}`);
           }
-          const finalOut = logs.length > 0 ? logs.join('\n') : 'Code executed successfully (no console output).';
-          setOutput(finalOut);
-          saveCode(language, code, finalOut);
-        } else if (language === 'python') {
-          logs.push('🐍 Python Runner Simulation:');
-          logs.push('Executing: ' + code.split('\n')[0]);
-          logs.push('Process completed with exit code 0.');
-          const finalOut = logs.join('\n');
-          setOutput(finalOut);
-          saveCode(language, code, finalOut);
-        } else if (language === 'html') {
-          const finalOut = '🌐 Rendered HTML Document Frame';
+          const finalOut = logs.length > 0 ? logs.join('\n') : 'Code executed cleanly.';
           setOutput(finalOut);
           saveCode(language, code, finalOut);
         } else {
-          setOutput('Code format logged.');
+          const finalOut = logs.length > 0 ? logs.join('\n') : `Executed ${language} script.`;
+          setOutput(finalOut);
+          saveCode(language, code, finalOut);
         }
       } catch (err) {
-        setOutput(`💥 Syntax/Runtime Error: ${err.message}`);
+        setOutput(`💥 ${err.message}`);
       } finally {
         setIsRunning(false);
       }
-    }, 150);
+    }, 120);
   };
 
   const saveCode = (newLang, newCode, newOut) => {
@@ -85,6 +76,32 @@ export default function CodeBoxViewer({ element, isSelected, onUpdateContent, on
     setTimeout(() => setCopied(false), 1500);
   };
 
+  const handleConsoleInputSubmit = (e) => {
+    if (e.key === 'Enter' && consoleInput.trim()) {
+      e.preventDefault();
+      const cmd = consoleInput.trim();
+      setConsoleInput('');
+
+      let newLogs = output ? `${output}\n> ${cmd}` : `> ${cmd}`;
+
+      try {
+        if (language === 'javascript') {
+          const res = eval(cmd);
+          if (res !== undefined) {
+            newLogs += `\n➡ ${typeof res === 'object' ? JSON.stringify(res) : String(res)}`;
+          }
+        } else {
+          newLogs += `\n➡ ${cmd}`;
+        }
+      } catch (err) {
+        newLogs += `\n❌ ${err.message}`;
+      }
+
+      setOutput(newLogs);
+      saveCode(language, code, newLogs);
+    }
+  };
+
   return (
     <div className="spatial-codebox-container flex flex-col w-full h-full p-3 rounded-2xl border shadow-xl select-none overflow-hidden"
       style={{
@@ -97,25 +114,9 @@ export default function CodeBoxViewer({ element, isSelected, onUpdateContent, on
       <div className="flex items-center justify-between border-b pb-2 mb-2" style={{ borderColor: 'var(--ui-border, rgba(255,255,255,0.15))' }}>
         <div className="flex items-center gap-2">
           <Code className="w-4 h-4" style={{ color: 'var(--ui-primary, #6366f1)' }} />
-          <select
-            value={language}
-            onChange={(e) => {
-              const l = e.target.value;
-              setLanguage(l);
-              saveCode(l, code, output);
-            }}
-            className="text-xs font-mono font-bold px-2 py-0.5 rounded-lg outline-none cursor-pointer"
-            style={{
-              background: 'var(--ui-control, rgba(255,255,255,0.08))',
-              color: 'var(--ui-text, #f8fafc)',
-              border: '1px solid var(--ui-border, rgba(255,255,255,0.15))'
-            }}
-          >
-            <option value="javascript">JavaScript (JS)</option>
-            <option value="python">Python (Py)</option>
-            <option value="html">HTML / CSS</option>
-            <option value="json">JSON Data</option>
-          </select>
+          <span className="text-xs font-mono font-bold uppercase tracking-wider opacity-90">
+            {language.toUpperCase()} TERMINAL
+          </span>
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -164,42 +165,34 @@ export default function CodeBoxViewer({ element, isSelected, onUpdateContent, on
         </div>
       </div>
 
-      {/* Code Editor Body & Execution Console */}
-      <div className="flex-1 flex flex-col gap-2 min-h-0 overflow-hidden">
-        {/* Code Editor Textarea */}
-        <textarea
-          value={code}
-          onChange={(e) => {
-            setCode(e.target.value);
-            saveCode(language, e.target.value, output);
-          }}
-          spellCheck={false}
-          placeholder="// Write code here..."
-          className="flex-1 w-full p-2.5 font-mono text-xs outline-none resize-none rounded-xl"
-          style={{
-            background: 'var(--ui-control, rgba(0,0,0,0.3))',
-            color: 'var(--ui-text, #38bdf8)',
-            border: '1px solid var(--ui-border, rgba(255,255,255,0.1))'
-          }}
-        />
+      {/* Terminal Console Only View (Pure Console Output + Live Prompt Line) */}
+      <div className="flex-1 flex flex-col justify-between p-2.5 rounded-xl font-mono text-xs overflow-hidden border shadow-inner"
+        style={{
+          background: 'rgba(0, 0, 0, 0.65)',
+          borderColor: 'var(--ui-border, rgba(255, 255, 255, 0.15))',
+          color: '#a7f3d0'
+        }}
+      >
+        {/* Terminal Output Stream */}
+        <div className="flex-1 overflow-y-auto pr-1">
+          <pre className="whitespace-pre-wrap font-mono text-[11px] leading-relaxed">
+            {output || '// Run script or type command below...'}
+          </pre>
+        </div>
 
-        {/* Output Console Box */}
-        {output && (
-          <div className="h-24 p-2 rounded-xl flex flex-col gap-1 font-mono text-[11px] overflow-y-auto border"
-            style={{
-              background: 'rgba(0, 0, 0, 0.5)',
-              borderColor: 'var(--ui-border, rgba(255, 255, 255, 0.15))',
-              color: '#a7f3d0'
-            }}
-          >
-            <div className="flex items-center gap-1 text-[9px] uppercase tracking-wider font-bold opacity-60">
-              <Terminal className="w-3 h-3" /> Console Output
-            </div>
-            <pre className="whitespace-pre-wrap font-mono text-[10px] leading-relaxed">
-              {output}
-            </pre>
-          </div>
-        )}
+        {/* Live Terminal Input Prompt */}
+        <div className="flex items-center gap-2 pt-2 border-t mt-1" style={{ borderColor: 'rgba(255,255,255,0.1)' }}>
+          <span className="text-cyan-400 font-bold text-xs select-none">&gt;</span>
+          <input
+            type="text"
+            value={consoleInput}
+            onChange={(e) => setConsoleInput(e.target.value)}
+            onKeyDown={handleConsoleInputSubmit}
+            placeholder="type command & press Enter..."
+            className="flex-1 bg-transparent border-0 outline-none text-emerald-300 font-mono text-xs"
+          />
+          <Send className="w-3 h-3 opacity-40" />
+        </div>
       </div>
     </div>
   );

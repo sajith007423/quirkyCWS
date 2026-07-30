@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { X, Play, Code, Check, Copy, Terminal, RefreshCw } from 'lucide-react';
+import { X, Play, Code, Check, Copy, Terminal, RefreshCw, Send } from 'lucide-react';
 
 export default function CodeBoxEditorModal({ initialContent, onApply, onClose }) {
   const [language, setLanguage] = useState(initialContent?.language || 'javascript');
   const [code, setCode] = useState(initialContent?.code || '');
   const [output, setOutput] = useState(initialContent?.output || '');
+  const [consoleInput, setConsoleInput] = useState('');
   const [copied, setCopied] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
 
@@ -24,32 +25,57 @@ export default function CodeBoxEditorModal({ initialContent, onApply, onClose })
           const runFn = new Function('console', code);
           const result = runFn(customConsole);
           if (result !== undefined) {
-            logs.push(`➡ Output: ${typeof result === 'object' ? JSON.stringify(result) : String(result)}`);
+            logs.push(`➡ ${typeof result === 'object' ? JSON.stringify(result) : String(result)}`);
           }
-          const finalOut = logs.length > 0 ? logs.join('\n') : 'Code executed successfully (no console output).';
+          const finalOut = logs.length > 0 ? logs.join('\n') : 'Code executed cleanly.';
           setOutput(finalOut);
         } else if (language === 'python') {
           logs.push('🐍 Python Runner Simulation:');
-          logs.push('Executing: ' + code.split('\n')[0]);
-          logs.push('Process completed with exit code 0.');
+          logs.push('Executing script...');
+          logs.push('Exit code: 0');
           setOutput(logs.join('\n'));
         } else if (language === 'html') {
-          setOutput('🌐 Rendered HTML Document Frame');
+          setOutput('🌐 Rendered HTML Frame Output');
         } else {
-          setOutput('Code format logged.');
+          setOutput('JSON Format Valid.');
         }
       } catch (err) {
-        setOutput(`💥 Syntax/Runtime Error: ${err.message}`);
+        setOutput(`💥 ${err.message}`);
       } finally {
         setIsRunning(false);
       }
-    }, 150);
+    }, 120);
   };
 
   const handleCopyCode = () => {
     navigator.clipboard.writeText(code);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
+  };
+
+  const handleConsoleInputSubmit = (e) => {
+    if (e.key === 'Enter' && consoleInput.trim()) {
+      e.preventDefault();
+      const cmd = consoleInput.trim();
+      setConsoleInput('');
+
+      let newLogs = output ? `${output}\n> ${cmd}` : `> ${cmd}`;
+
+      try {
+        if (language === 'javascript') {
+          const res = eval(cmd);
+          if (res !== undefined) {
+            newLogs += `\n➡ ${typeof res === 'object' ? JSON.stringify(res) : String(res)}`;
+          }
+        } else {
+          newLogs += `\n➡ ${cmd}`;
+        }
+      } catch (err) {
+        newLogs += `\n❌ ${err.message}`;
+      }
+
+      setOutput(newLogs);
+    }
   };
 
   const handleSave = () => {
@@ -62,7 +88,7 @@ export default function CodeBoxEditorModal({ initialContent, onApply, onClose })
 
   return (
     <div className="webbox-editor-overlay animate-fadeIn">
-      <div className="chart-builder-card max-w-4xl w-full flex flex-col gap-4 rounded-3xl p-6 shadow-2xl overflow-hidden max-h-[90vh]">
+      <div className="chart-builder-card max-w-5xl w-full flex flex-col gap-4 rounded-3xl p-6 shadow-2xl overflow-hidden max-h-[90vh]">
         
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: 'var(--ui-border, rgba(255,255,255,0.15))' }}>
@@ -73,7 +99,7 @@ export default function CodeBoxEditorModal({ initialContent, onApply, onClose })
                 Code Playground IDE
               </h3>
               <p className="text-xs" style={{ color: 'var(--ui-muted)' }}>
-                Edit code snippets, execute scripts, and view terminal console output.
+                Edit code snippets, execute scripts, and view live terminal console output.
               </p>
             </div>
           </div>
@@ -82,12 +108,7 @@ export default function CodeBoxEditorModal({ initialContent, onApply, onClose })
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
-              className="text-xs font-mono font-bold px-3 py-1.5 rounded-xl outline-none border"
-              style={{
-                background: 'var(--ui-control)',
-                borderColor: 'var(--ui-border)',
-                color: 'var(--ui-text)'
-              }}
+              className="chart-row-input text-xs font-mono font-bold px-3 py-1.5 rounded-xl outline-none"
             >
               <option value="javascript">JavaScript (JS)</option>
               <option value="python">Python (Py)</option>
@@ -111,31 +132,45 @@ export default function CodeBoxEditorModal({ initialContent, onApply, onClose })
           </div>
         </div>
 
-        {/* Modal Main Body Grid */}
+        {/* Modal Main Body Grid: Equal Left & Right 2-Column Split */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 overflow-y-auto pr-1">
           
-          {/* Left Column: Code Editor */}
-          <div className="md:col-span-7 flex flex-col gap-2">
+          {/* LEFT COLUMN: CODE EDITOR */}
+          <div className="md:col-span-6 flex flex-col gap-2.5">
+            {/* Header Line with Title on Left, Action Buttons Right Next to Title on Right */}
             <div className="flex items-center justify-between">
               <span className="chart-section-title">CODE EDITOR</span>
-              <button
-                type="button"
-                onClick={handleCopyCode}
-                className="text-[11px] font-mono flex items-center gap-1 opacity-80 hover:opacity-100"
-                style={{ color: 'var(--ui-text)' }}
-              >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                {copied ? 'Copied!' : 'Copy Code'}
-              </button>
+              
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyCode}
+                  className="chart-palette-pill text-xs"
+                >
+                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copied ? 'Copied' : 'Copy'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleRunCode}
+                  disabled={isRunning}
+                  className="chart-add-row-btn"
+                >
+                  {isRunning ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5 fill-current" />}
+                  Run Code
+                </button>
+              </div>
             </div>
 
+            {/* Code Textarea Editor */}
             <textarea
               value={code}
               onChange={(e) => setCode(e.target.value)}
               spellCheck={false}
-              rows={14}
+              rows={15}
               placeholder="// Write code here..."
-              className="w-full p-3 font-mono text-xs outline-none resize-none rounded-2xl border"
+              className="w-full p-3.5 font-mono text-xs outline-none resize-none rounded-2xl border shadow-inner"
               style={{
                 background: 'var(--ui-control, rgba(0,0,0,0.4))',
                 borderColor: 'var(--ui-border, rgba(255,255,255,0.15))',
@@ -144,39 +179,43 @@ export default function CodeBoxEditorModal({ initialContent, onApply, onClose })
             />
           </div>
 
-          {/* Right Column: Console & Execution Output */}
-          <div className="md:col-span-5 flex flex-col gap-2">
+          {/* RIGHT COLUMN: TERMINAL CONSOLE */}
+          <div className="md:col-span-6 flex flex-col gap-2.5">
             <div className="flex items-center justify-between">
               <span className="chart-section-title">TERMINAL CONSOLE</span>
-              <button
-                type="button"
-                onClick={handleRunCode}
-                disabled={isRunning}
-                className="px-3 py-1 rounded-xl text-xs font-display font-bold flex items-center gap-1.5 transition-all shadow-md hover:scale-105"
-                style={{
-                  background: 'var(--ui-primary, #10b981)',
-                  color: '#ffffff',
-                  border: 'none'
-                }}
-              >
-                {isRunning ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5 fill-current" />}
-                Run Code
-              </button>
+              <span className="text-[10px] font-mono opacity-60" style={{ color: 'var(--ui-muted)' }}>
+                {language.toUpperCase()} Output
+              </span>
             </div>
 
-            <div className="flex-1 min-h-[240px] p-3 rounded-2xl border flex flex-col gap-2 font-mono text-xs overflow-y-auto shadow-inner"
+            {/* Terminal Window Frame */}
+            <div className="flex-1 min-h-[280px] p-3.5 rounded-2xl border flex flex-col justify-between font-mono text-xs overflow-hidden shadow-inner"
               style={{
                 background: 'rgba(0, 0, 0, 0.65)',
-                borderColor: 'var(--ui-border, rgba(255,255,255,0.15))',
+                borderColor: 'var(--ui-border, rgba(255, 255, 255, 0.15))',
                 color: '#a7f3d0'
               }}
             >
-              <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold opacity-60">
-                <Terminal className="w-3.5 h-3.5 text-cyan-400" /> Console Logs
+              {/* Terminal Logs Output Stream */}
+              <div className="flex-1 overflow-y-auto pr-1">
+                <pre className="whitespace-pre-wrap font-mono text-[11px] leading-relaxed">
+                  {output || '// Terminal logs ready. Click "Run Code" to execute.'}
+                </pre>
               </div>
-              <pre className="whitespace-pre-wrap font-mono text-[11px] leading-relaxed">
-                {output || 'Click "Run Code" above to execute script and view console logs.'}
-              </pre>
+
+              {/* Live Terminal Input Line */}
+              <div className="flex items-center gap-2 pt-2 border-t mt-2" style={{ borderColor: 'rgba(255,255,255,0.12)' }}>
+                <span className="text-cyan-400 font-bold text-xs select-none">&gt;</span>
+                <input
+                  type="text"
+                  value={consoleInput}
+                  onChange={(e) => setConsoleInput(e.target.value)}
+                  onKeyDown={handleConsoleInputSubmit}
+                  placeholder="type command & press Enter..."
+                  className="flex-1 bg-transparent border-0 outline-none text-emerald-300 font-mono text-xs"
+                />
+                <Send className="w-3.5 h-3.5 opacity-50 text-emerald-400" />
+              </div>
             </div>
           </div>
 
