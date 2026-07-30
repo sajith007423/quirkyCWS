@@ -1441,20 +1441,25 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
       if (y + h > maxY) maxY = y + h;
     });
 
-    // Bounding box of all elements on canvas
-    const contentCenterX = (minX + maxX) / 2;
-    const contentCenterY = (minY + maxY) / 2;
+    const contentWidth = maxX - minX;
+    const contentHeight = maxY - minY;
 
     const screenWidth = typeof window !== 'undefined' ? window.innerWidth : 1200;
     const screenHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
 
-    // Shift entire composition so its bounding center aligns with screen center
-    const offsetX = (screenWidth / 2) - contentCenterX;
-    const offsetY = (screenHeight / 2) - contentCenterY;
+    // Center horizontally relative to screen width
+    const targetCenterX = screenWidth / 2;
+    const contentCenterX = minX + contentWidth / 2;
+    const offsetX = targetCenterX - contentCenterX;
+
+    // Center vertically relative to screen height
+    const targetCenterY = screenHeight / 2;
+    const contentCenterY = minY + contentHeight / 2;
+    const offsetY = targetCenterY - contentCenterY;
 
     return {
       x: Math.round(offsetX),
-      y: Math.max(60, Math.round(offsetY))
+      y: Math.max(80, Math.round(offsetY))
     };
   }, [elements, isCanvasShowOpen]);
 
@@ -1467,7 +1472,7 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
     return (
       <div
         key={`show-${el.id}`}
-        className={`canvas-show-element ${el.type === 'text' ? 'canvas-show-element-text' : 'spatial-element'} ${el.type === 'image' ? 'spatial-element-image' : ''} ${el.type === 'shape' ? 'spatial-element-shape' : ''} ${el.type === 'webbox' ? 'spatial-element-webbox' : ''} ${el.type === 'box3d' ? 'spatial-element-3dbox' : ''}`}
+        className={`canvas-show-element spatial-element ${el.type === 'text' ? 'canvas-show-element-text' : ''} ${el.type === 'image' ? 'spatial-element-image' : ''} ${el.type === 'shape' ? 'spatial-element-shape' : ''} ${el.type === 'webbox' ? 'spatial-element-webbox' : ''} ${el.type === 'box3d' ? 'spatial-element-3dbox' : ''}`}
         style={{
           left: `${finalX}px`,
           top: `${finalY}px`,
@@ -1480,6 +1485,7 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
           boxShadow: 'none'
         }}
       >
+        <div className="spatial-element-header canvas-show-header-spacer" style={{ visibility: 'hidden', opacity: 0, height: '24px', flexShrink: 0, pointerEvents: 'none', border: 'none', background: 'transparent' }} />
         {el.type === 'text' ? (
           <div
             className="spatial-textbox canvas-show-textbox"

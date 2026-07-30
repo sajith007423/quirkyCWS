@@ -2458,7 +2458,7 @@ body.canvas-show-active .canvas-show-overlay {
 }
 
 body.canvas-show-active .canvas-show-board {
-  padding: 0 !important;
+  padding: 40px 60px !important;
   width: 100% !important;
   max-width: 100% !important;
   margin: 0 !important;
@@ -2662,7 +2662,14 @@ body.canvas-show-active .canvas-show-board {
   box-shadow: none !important;
 }
 
-.canvas-show-element .spatial-element-header,
+.canvas-show-header-spacer {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  height: 24px !important;
+  pointer-events: none !important;
+  display: block !important;
+}
+
 .canvas-show-element .spatial-rotate-handle,
 .canvas-show-element .spatial-resize-handle,
 .canvas-show-element .spatial-webbox-select-overlay,
