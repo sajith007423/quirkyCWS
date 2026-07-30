@@ -4,12 +4,16 @@ import {
   Bold, Italic, Underline, Strikethrough, AlignLeft, AlignCenter, 
   AlignRight, AlignJustify, List, ListOrdered, Palette, Eraser, 
   Type, Download, ChevronDown, Check, FileText, FileSpreadsheet, FileCode,
-  Trash2, Image as ImageIcon, Save, Square, Circle, Triangle, ArrowRight, FolderOpen, Edit3, Globe2, Box, Maximize2, Sparkles, BarChart2, PieChart, TrendingUp, Code2
+  Trash2, Image as ImageIcon, Save, Square, Circle, Triangle, ArrowRight, FolderOpen, Edit3, Globe2, Box, Maximize2, Sparkles, BarChart2, PieChart, TrendingUp, Code2, Clock
 } from 'lucide-react';
+import { Video as VideoIcon, Music as MusicIcon } from 'lucide-react';
 import Pocket3DBox from './Pocket3DBox';
 import ChartBoxViewer from './ChartBoxViewer';
 import CodeBoxViewer from './CodeBoxViewer';
 import CodeBoxEditorModal from './CodeBoxEditorModal';
+import ChronoBoxViewer from './ChronoBoxViewer';
+import VideoBoxViewer from './VideoBoxViewer';
+import AudioBoxViewer from './AudioBoxViewer';
 
 export default function Editor({ activeWorkspace, activeCharacter, entries, onSaveEntry, editingEntryId, onClearEditingEntry }) {
   const currentWorkspace = activeWorkspace || activeCharacter;
@@ -595,6 +599,84 @@ export default function Editor({ activeWorkspace, activeCharacter, entries, onSa
       y: 150,
       w: 380,
       h: 280,
+      rotation: 0
+    };
+    setElements(prev => {
+      const next = [...prev, newEl];
+      pushHistory(next);
+      return next;
+    });
+    setActiveElementId(newEl.id);
+  };
+
+  const handleAddChronoBox = () => {
+    const now = new Date();
+    const monthNames = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+    const newEl = {
+      id: `el-chrono-${Date.now()}`,
+      type: 'chronobox',
+      content: {
+        isRunning: true,
+        mode: 'digital',
+        format24h: false,
+        month: monthNames[now.getMonth()],
+        day: now.getDate(),
+        year: now.getFullYear(),
+        hours: now.getHours(),
+        minutes: now.getMinutes(),
+        seconds: now.getSeconds()
+      },
+      x: 180,
+      y: 120,
+      w: 300,
+      h: 360,
+      rotation: 0
+    };
+    setElements(prev => {
+      const next = [...prev, newEl];
+      pushHistory(next);
+      return next;
+    });
+    setActiveElementId(newEl.id);
+  };
+
+  const handleAddVideoBox = () => {
+    const newEl = {
+      id: `el-video-${Date.now()}`,
+      type: 'videobox',
+      content: {
+        url: '',
+        title: 'Video Player',
+        isLoop: false,
+        isMuted: false
+      },
+      x: 150,
+      y: 100,
+      w: 380,
+      h: 260,
+      rotation: 0
+    };
+    setElements(prev => {
+      const next = [...prev, newEl];
+      pushHistory(next);
+      return next;
+    });
+    setActiveElementId(newEl.id);
+  };
+
+  const handleAddAudioBox = () => {
+    const newEl = {
+      id: `el-audio-${Date.now()}`,
+      type: 'audiobox',
+      content: {
+        url: '',
+        title: 'Audio Track',
+        artist: 'Unknown Artist'
+      },
+      x: 160,
+      y: 120,
+      w: 340,
+      h: 180,
       rotation: 0
     };
     setElements(prev => {
@@ -1580,6 +1662,24 @@ export default function Editor({ activeWorkspace, activeCharacter, entries, onSa
             element={el}
             isSelected={false}
           />
+        ) : el.type === 'chronobox' ? (
+          <ChronoBoxViewer
+            element={el}
+            isSelected={false}
+            isPresentationMode={true}
+          />
+        ) : el.type === 'videobox' ? (
+          <VideoBoxViewer
+            element={el}
+            isSelected={false}
+            isPresentationMode={true}
+          />
+        ) : el.type === 'audiobox' ? (
+          <AudioBoxViewer
+            element={el}
+            isSelected={false}
+            isPresentationMode={true}
+          />
         ) : (
           <div className="spatial-shape-container">
             <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style={{ pointerEvents: 'none' }}>
@@ -1711,7 +1811,9 @@ export default function Editor({ activeWorkspace, activeCharacter, entries, onSa
                       id={el.id}
                       className={el.type === 'codebox'
                         ? 'spatial-element-codebox'
-                        : `spatial-element ${el.type === 'text' ? 'spatial-element-text' : ''} ${isSelected ? 'spatial-element-selected' : 'spatial-element-naked'} ${el.type === 'image' ? 'spatial-element-image' : ''} ${el.type === 'shape' ? 'spatial-element-shape' : ''} ${el.type === 'webbox' ? 'spatial-element-webbox' : ''} ${el.type === 'box3d' ? 'spatial-element-3dbox' : ''} ${el.type === 'pdfbox' ? 'spatial-element-pdfbox' : ''}`
+                        : el.type === 'chronobox'
+                          ? 'spatial-element-chronobox'
+                          : `spatial-element ${el.type === 'text' ? 'spatial-element-text' : ''} ${isSelected ? 'spatial-element-selected' : 'spatial-element-naked'} ${el.type === 'image' ? 'spatial-element-image' : ''} ${el.type === 'shape' ? 'spatial-element-shape' : ''} ${el.type === 'webbox' ? 'spatial-element-webbox' : ''} ${el.type === 'box3d' ? 'spatial-element-3dbox' : ''} ${el.type === 'pdfbox' ? 'spatial-element-pdfbox' : ''}`
                       }
                       style={{
                         position: 'absolute',
@@ -1722,7 +1824,7 @@ export default function Editor({ activeWorkspace, activeCharacter, entries, onSa
                         transform: `rotate(${el.rotation || 0}deg)`,
                         transformOrigin: 'center center',
                         boxSizing: 'border-box',
-                        ...(el.type === 'codebox' ? {} : {
+                        ...(el.type === 'codebox' || el.type === 'chronobox' ? {} : {
                           background: (isSelected && el.type === 'webbox') ? undefined : 'transparent',
                           border: isSelected ? undefined : 'none',
                           boxShadow: isSelected ? undefined : 'none'
@@ -1734,8 +1836,8 @@ export default function Editor({ activeWorkspace, activeCharacter, entries, onSa
                       }}
                       onContextMenu={(e) => handleElementContextMenu(e, el.id)}
                     >
-                      {/* Drag handle header — NOT rendered for codebox (CodeBoxViewer handles its own header drag) */}
-                      {el.type !== 'codebox' && (
+                      {/* Drag handle header — NOT rendered for codebox/chronobox */}
+                      {el.type !== 'codebox' && el.type !== 'chronobox' && (
                       <div 
                         className="spatial-element-header"
                         onMouseDown={(e) => handleDragStart(e, el)}
@@ -1909,6 +2011,33 @@ export default function Editor({ activeWorkspace, activeCharacter, entries, onSa
                           onOpenEditor={() => setEditingCodeBoxId(el.id)}
                           onUpdateContent={(updatedContent) => {
                             setElements(prev => prev.map(item => item.id === el.id ? { ...item, content: updatedContent } : item));
+                          }}
+                        />
+                      ) : el.type === 'chronobox' ? (
+                        <ChronoBoxViewer
+                          element={el}
+                          isSelected={isSelected}
+                          onDragStart={(e) => handleDragStart(e, el)}
+                          onUpdateContent={(updatedContent) => {
+                            setElements(prev => prev.map(item => item.id === el.id ? { ...item, content: { ...item.content, ...updatedContent } } : item));
+                          }}
+                        />
+                      ) : el.type === 'videobox' ? (
+                        <VideoBoxViewer
+                          element={el}
+                          isSelected={isSelected}
+                          onDragStart={(e) => handleDragStart(e, el)}
+                          onUpdateContent={(updatedContent) => {
+                            setElements(prev => prev.map(item => item.id === el.id ? { ...item, content: { ...item.content, ...updatedContent } } : item));
+                          }}
+                        />
+                      ) : el.type === 'audiobox' ? (
+                        <AudioBoxViewer
+                          element={el}
+                          isSelected={isSelected}
+                          onDragStart={(e) => handleDragStart(e, el)}
+                          onUpdateContent={(updatedContent) => {
+                            setElements(prev => prev.map(item => item.id === el.id ? { ...item, content: { ...item.content, ...updatedContent } } : item));
                           }}
                         />
                       ) : (
@@ -2319,6 +2448,9 @@ export default function Editor({ activeWorkspace, activeCharacter, entries, onSa
               <button type="button" onClick={handleAddPdfBox} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><FileText style={{ width: '11px', height: '11px' }} /> Add PDF Box</button>
               <button type="button" onClick={() => handleAddChartBox('bar')} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><BarChart2 style={{ width: '11px', height: '11px' }} /> Add Chart</button>
               <button type="button" onClick={handleAddCodeBox} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><Code2 style={{ width: '11px', height: '11px' }} /> Add Code Box</button>
+              <button type="button" onClick={handleAddChronoBox} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><Clock style={{ width: '11px', height: '11px' }} /> Add Chrono Box</button>
+              <button type="button" onClick={handleAddVideoBox} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><VideoIcon style={{ width: '11px', height: '11px' }} /> Add Video Box</button>
+              <button type="button" onClick={handleAddAudioBox} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><MusicIcon style={{ width: '11px', height: '11px' }} /> Add Audio Box</button>
             </div>
             <div className="canvas-shapes-box">
               <span style={{ fontSize: '9px', fontWeight: 700, color: 'var(--ui-label)', textTransform: 'uppercase', letterSpacing: '0.1em', display: 'block', marginBottom: '5px' }}>Shapes</span>

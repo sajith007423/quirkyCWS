@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Play, Code, Check, Copy, RefreshCw, Send } from 'lucide-react';
+import { X, Play, Code2, Check, Copy, RefreshCw, Send } from 'lucide-react';
 
 // Shares the same Pyodide singleton as CodeBoxViewer
 let pyodideInstance = null;
@@ -14,7 +14,6 @@ function loadPyodide() {
   pyodideLoading = true;
   return new Promise((resolve, reject) => {
     pyodideCallbacks.push(resolve);
-    // Reuse existing script if already injected
     if (window.loadPyodide) {
       (async () => {
         try {
@@ -144,22 +143,37 @@ sys.stderr = _stderr_capture
 
   return (
     <div className="webbox-editor-overlay animate-fadeIn">
-      <div className="chart-builder-card max-w-5xl w-full flex flex-col gap-4 rounded-3xl p-6 shadow-2xl overflow-hidden max-h-[90vh]">
+      <div 
+        className="chart-builder-card glass-panel max-w-5xl w-full flex flex-col gap-5 rounded-3xl p-6 md:p-8 shadow-2xl overflow-hidden max-h-[92vh]"
+        style={{
+          background: 'var(--theme-panel-bg, rgba(30, 18, 51, 0.96))',
+          borderColor: 'var(--ui-border, rgba(255, 255, 255, 0.2))',
+          color: 'var(--ui-text, #f8fafc)'
+        }}
+      >
 
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: 'var(--ui-border, rgba(255,255,255,0.15))' }}>
+        <div className="flex items-center justify-between border-b pb-4 gap-4" style={{ borderColor: 'var(--ui-border, rgba(255,255,255,0.15))' }}>
           <div className="flex items-center gap-3">
-            <Code className="w-5 h-5" style={{ color: 'var(--ui-primary)' }} />
+            <div 
+              className="w-10 h-10 rounded-2xl flex items-center justify-center border flex-shrink-0"
+              style={{ 
+                background: 'rgba(168, 85, 247, 0.12)', 
+                borderColor: 'rgba(168, 85, 247, 0.25)' 
+              }}
+            >
+              <Code2 className="w-5 h-5" style={{ color: 'var(--accent-color, #a855f7)' }} />
+            </div>
             <div>
-              <h3 className="font-display font-bold text-lg" style={{ color: 'var(--ui-text)' }}>
+              <h3 className="font-display font-bold text-xl tracking-wide" style={{ color: 'var(--ui-text, #f8fafc)' }}>
                 Python 3 Playground
               </h3>
-              <p className="text-xs" style={{ color: 'var(--ui-muted)' }}>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--ui-muted, #94a3b8)' }}>
                 {pyStatus === 'loading'
                   ? '⏳ Loading Python 3 (Pyodide)...'
                   : pyStatus === 'error'
                     ? '❌ Python runtime unavailable — check network'
-                    : 'Write Python, click Run to execute, use REPL below.'}
+                    : 'Write Python, click Run Code to execute script, use REPL below.'}
               </p>
             </div>
           </div>
@@ -167,30 +181,32 @@ sys.stderr = _stderr_capture
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl border transition-all hover:scale-105"
-            style={{
-              background: 'var(--ui-control)',
-              borderColor: 'var(--ui-border)',
-              color: 'var(--ui-text)'
-            }}
+            className="liquid-pill btn-neutral-glass p-2 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition-all flex-shrink-0"
             title="Close"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* 50-50 Left / Right Body */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 overflow-y-auto pr-1">
+        {/* 2-Column Body */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 flex-1 min-h-0 overflow-hidden">
 
           {/* LEFT: CODE EDITOR */}
-          <div className="md:col-span-6 flex flex-col gap-2.5">
+          <div className="md:col-span-6 flex flex-col gap-3 min-h-0">
             <div className="flex items-center justify-between">
-              <span className="chart-section-title">PYTHON CODE EDITOR</span>
+              <span className="font-display font-bold text-[10px] tracking-widest uppercase" style={{ color: 'var(--ui-label, #94a3b8)' }}>
+                PYTHON CODE EDITOR
+              </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handleCopyCode}
-                  className="chart-palette-pill text-xs"
+                  className="liquid-pill px-3 py-1.5 text-xs font-display font-semibold flex items-center gap-1.5 border transition-all hover:scale-105"
+                  style={{
+                    background: 'var(--ui-control, rgba(255,255,255,0.08))',
+                    borderColor: 'var(--ui-border, rgba(255,255,255,0.2))',
+                    color: 'var(--ui-text, #f8fafc)'
+                  }}
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                   {copied ? 'Copied' : 'Copy'}
@@ -199,7 +215,11 @@ sys.stderr = _stderr_capture
                   type="button"
                   onClick={handleRunCode}
                   disabled={isRunning}
-                  className="chart-add-row-btn"
+                  className="liquid-pill px-4 py-1.5 text-xs font-display font-bold flex items-center gap-1.5 text-white transition-all hover:scale-105 shadow-lg"
+                  style={{
+                    background: 'var(--accent-color, #a855f7)',
+                    border: 'none'
+                  }}
                 >
                   {isRunning
                     ? <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -214,47 +234,55 @@ sys.stderr = _stderr_capture
               value={code}
               onChange={(e) => setCode(e.target.value)}
               spellCheck={false}
-              rows={16}
               placeholder="# Write Python 3 code here..."
-              className="w-full p-3.5 font-mono text-xs outline-none resize-none rounded-2xl border shadow-inner"
+              className="w-full flex-1 p-4 font-mono text-xs outline-none resize-none rounded-2xl border shadow-inner transition-all focus:border-violet-500 min-h-[300px]"
               style={{
-                background: 'var(--ui-control, rgba(0,0,0,0.4))',
+                background: 'var(--ui-control, rgba(0,0,0,0.35))',
                 borderColor: 'var(--ui-border, rgba(255,255,255,0.15))',
-                color: 'var(--ui-text, #38bdf8)'
+                color: 'var(--ui-text, #f8fafc)'
               }}
             />
           </div>
 
           {/* RIGHT: TERMINAL CONSOLE */}
-          <div className="md:col-span-6 flex flex-col gap-2.5">
+          <div className="md:col-span-6 flex flex-col gap-3 min-h-0">
             <div className="flex items-center justify-between">
-              <span className="chart-section-title">PYTHON CONSOLE</span>
-              <span className="text-[10px] font-mono opacity-60" style={{ color: 'var(--ui-muted)' }}>
+              <span className="font-display font-bold text-[10px] tracking-widest uppercase" style={{ color: 'var(--ui-label, #94a3b8)' }}>
+                PYTHON CONSOLE
+              </span>
+              <span 
+                className="text-[10px] font-mono px-2.5 py-0.5 rounded-lg border font-semibold"
+                style={{ 
+                  background: 'rgba(168, 85, 247, 0.12)', 
+                  borderColor: 'rgba(168, 85, 247, 0.25)', 
+                  color: 'var(--accent-color, #a855f7)' 
+                }}
+              >
                 PYTHON 3 (Pyodide)
               </span>
             </div>
 
             <div
-              className="flex-1 min-h-[300px] p-3.5 rounded-2xl border flex flex-col justify-between font-mono text-xs overflow-hidden shadow-inner"
+              className="flex-1 min-h-[300px] p-4 rounded-2xl border flex flex-col justify-between font-mono text-xs overflow-hidden shadow-inner"
               style={{
-                background: 'rgba(0, 0, 0, 0.65)',
+                background: 'var(--ui-control, rgba(0, 0, 0, 0.45))',
                 borderColor: 'var(--ui-border, rgba(255, 255, 255, 0.15))',
-                color: '#a7f3d0'
+                color: 'var(--ui-text, #f8fafc)'
               }}
             >
               {/* Scrollable Console Output */}
               <div ref={consoleContainerRef} className="flex-1 overflow-y-auto min-h-0 pr-1 select-text">
-                <pre className="whitespace-pre-wrap font-mono text-[11px] leading-relaxed">
+                <pre className="whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-emerald-300">
                   {output || '# Terminal ready. Click "Run Code" to execute script.'}
                 </pre>
               </div>
 
               {/* Python REPL Input Line */}
               <div
-                className="flex items-center gap-2 pt-2 border-t mt-2"
-                style={{ borderColor: 'rgba(255,255,255,0.12)' }}
+                className="flex items-center gap-2 pt-2.5 border-t mt-2"
+                style={{ borderColor: 'var(--ui-border, rgba(255,255,255,0.12))' }}
               >
-                <span className="text-cyan-400 font-bold text-xs select-none">&gt;&gt;&gt;</span>
+                <span className="font-bold text-xs select-none" style={{ color: 'var(--accent-color, #a855f7)' }}>&gt;&gt;&gt;</span>
                 <input
                   type="text"
                   value={consoleInput}
@@ -271,11 +299,23 @@ sys.stderr = _stderr_capture
         </div>
 
         {/* Modal Actions */}
-        <div className="flex items-center justify-end gap-3 border-t pt-3" style={{ borderColor: 'var(--ui-border, rgba(255,255,255,0.15))' }}>
-          <button type="button" onClick={onClose} className="chart-action-btn secondary">
+        <div className="flex items-center justify-end gap-3 border-t pt-4" style={{ borderColor: 'var(--ui-border, rgba(255,255,255,0.15))' }}>
+          <button 
+            type="button" 
+            onClick={onClose} 
+            className="liquid-pill btn-neutral-glass px-5 py-2.5 text-xs font-display font-semibold text-slate-300 hover:text-slate-100 transition-all"
+          >
             Cancel
           </button>
-          <button type="button" onClick={handleSave} className="chart-action-btn primary">
+          <button 
+            type="button" 
+            onClick={handleSave} 
+            className="liquid-pill px-6 py-2.5 text-xs font-display font-bold text-white flex items-center gap-2 hover:scale-105 transition-all shadow-xl"
+            style={{
+              background: 'var(--accent-color, #a855f7)',
+              border: 'none'
+            }}
+          >
             <Check className="w-4 h-4" /> Apply to Canvas
           </button>
         </div>

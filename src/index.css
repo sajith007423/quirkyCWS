@@ -1588,7 +1588,6 @@ body {
   overflow: visible !important;
 }
 
-/* Code Box wrapper: self-contained absolutely-positioned container */
 .spatial-element-codebox {
   position: absolute !important;
   box-sizing: border-box !important;
@@ -1601,7 +1600,21 @@ body {
   display: block !important;
 }
 
-.spatial-element-codebox .spatial-element-header {
+/* Chrono Box wrapper: self-contained container with overflow visible for tabs & top rings */
+.spatial-element-chronobox {
+  position: absolute !important;
+  box-sizing: border-box !important;
+  transform-origin: center center !important;
+  cursor: default !important;
+  overflow: visible !important;
+  border-radius: 16px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: block !important;
+}
+
+.spatial-element-codebox .spatial-element-header,
+.spatial-element-chronobox .spatial-element-header {
   display: none !important;
 }
 
@@ -4267,6 +4280,41 @@ select:focus,
 .theme-light .spatial-element-text {
   background: transparent !important;
   background-color: transparent !important;
+}
+
+.theme-dark .spatial-element-codebox,
+.theme-crimson .spatial-element-codebox,
+.theme-amethyst .spatial-element-codebox,
+.theme-light .spatial-element-codebox,
+.theme-dark .spatial-element-chronobox,
+.theme-crimson .spatial-element-chronobox,
+.theme-amethyst .spatial-element-chronobox,
+.theme-light .spatial-element-chronobox,
+.spatial-element-chronobox {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+.theme-dark .spatial-codebox-container,
+.theme-crimson .spatial-codebox-container,
+.theme-amethyst .spatial-codebox-container {
+  background: var(--ui-surface, rgba(30, 18, 51, 0.95)) !important;
+  border-color: var(--ui-border, rgba(255, 255, 255, 0.2)) !important;
+  color: var(--ui-text, #f8fafc) !important;
+}
+
+.theme-light .spatial-codebox-container {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border-color: rgba(0, 0, 0, 0.12) !important;
+  color: #1e293b !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08) !important;
+}
+
+.theme-light .spatial-codebox-container .codebox-drag-handle span {
+  color: #1e293b !important;
 }
 
 .theme-dark .graph-view-container,

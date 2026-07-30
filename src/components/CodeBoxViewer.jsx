@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, Code, Check, RefreshCw, Copy, Send } from 'lucide-react';
+import { Play, Code2, Check, RefreshCw, Copy, Send } from 'lucide-react';
 
 // Pyodide is loaded once globally
 let pyodideInstance = null;
@@ -61,7 +61,7 @@ export default function CodeBoxViewer({ element, isSelected, onUpdateContent, on
     }
   }, [element.content]);
 
-  // Scroll inner terminal console without firing window scrollIntoView
+  // Auto scroll inner terminal without window layout shift
   useEffect(() => {
     if (consoleContainerRef.current && output) {
       consoleContainerRef.current.scrollTop = consoleContainerRef.current.scrollHeight;
@@ -88,7 +88,6 @@ export default function CodeBoxViewer({ element, isSelected, onUpdateContent, on
     try {
       const py = await getPyodide();
 
-      // Capture stdout and stderr
       py.runPython(`
 import sys
 import io
@@ -101,13 +100,12 @@ sys.stderr = _stderr_capture
       try {
         py.runPython(code);
       } catch (err) {
-        // Syntax or runtime error — still capture stderr below
+        // Syntax or runtime error
       }
 
       const stdout = py.runPython('_stdout_capture.getvalue()');
       const stderr = py.runPython('_stderr_capture.getvalue()');
 
-      // Restore
       py.runPython(`sys.stdout = sys.__stdout__\nsys.stderr = sys.__stderr__`);
 
       if (stdout) logs.push(stdout.trim());
@@ -170,60 +168,60 @@ sys.stderr = _stderr_capture
   };
 
   const statusLabel = pyStatus === 'loading'
-    ? '⏳ Loading Python...'
+    ? '⏳ Loading...'
     : pyStatus === 'error'
-      ? '❌ Python unavailable'
+      ? '❌ Error'
       : '';
 
   return (
     <div
-      className="spatial-codebox-container"
+      className="spatial-codebox-container glass-panel"
       style={{
         width: '100%',
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        borderRadius: '14px',
-        border: '1px solid var(--ui-border, rgba(255,255,255,0.2))',
-        background: 'var(--ui-surface, rgba(15, 23, 42, 0.95))',
+        borderRadius: '18px',
+        background: 'var(--ui-surface, rgba(30, 18, 51, 0.95))',
+        borderColor: 'var(--ui-border, rgba(255, 255, 255, 0.2))',
         color: 'var(--ui-text, #f8fafc)',
         overflow: 'hidden',
-        padding: '10px',
+        padding: '12px',
         boxSizing: 'border-box'
       }}
     >
       {/* Drag Handle Header */}
       <div
-        className="codebox-drag-handle flex items-center justify-between border-b pb-2 mb-2"
+        className="codebox-drag-handle flex items-center justify-between border-b pb-2.5 mb-2.5 gap-2"
         onMouseDown={(e) => { if (onDragStart) onDragStart(e); }}
         style={{
-          borderColor: 'var(--ui-border, rgba(255,255,255,0.15))',
+          borderColor: 'var(--ui-border, rgba(255, 255, 255, 0.15))',
           cursor: 'move',
           userSelect: 'none',
           flexShrink: 0
         }}
       >
-        <div className="flex items-center gap-2">
-          <Code className="w-4 h-4" style={{ color: 'var(--ui-primary, #6366f1)' }} />
-          <span className="text-xs font-mono font-bold uppercase tracking-wider opacity-90">
+        <div className="flex items-center gap-2 min-w-0">
+          <Code2 className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--accent-color, #a855f7)' }} />
+          <span className="font-display font-bold text-xs uppercase tracking-wider text-slate-200 truncate">
             PYTHON 3 TERMINAL
           </span>
           {statusLabel && (
-            <span className="text-[10px] opacity-60 font-mono">{statusLabel}</span>
+            <span className="text-[10px] font-mono opacity-60 flex-shrink-0">{statusLabel}</span>
           )}
         </div>
 
-        <div className="flex items-center gap-1.5" onMouseDown={(e) => e.stopPropagation()}>
+        <div className="flex items-center gap-1.5 flex-shrink-0" onMouseDown={(e) => e.stopPropagation()}>
           {onOpenEditor && (
             <button
               type="button"
               onMouseDown={(e) => e.stopPropagation()}
               onClick={(e) => { e.stopPropagation(); onOpenEditor(); }}
-              className="text-[10px] font-display font-semibold px-2 py-0.5 rounded-lg border transition-all hover:scale-105"
+              className="liquid-pill px-2.5 py-1 text-[10px] font-display font-semibold border transition-all hover:scale-105"
               style={{
-                background: 'var(--ui-control)',
-                borderColor: 'var(--ui-border)',
-                color: 'var(--ui-text)'
+                background: 'var(--ui-control, rgba(255,255,255,0.08))',
+                borderColor: 'var(--ui-border, rgba(255,255,255,0.2))',
+                color: 'var(--ui-text, #f8fafc)'
               }}
             >
               Edit Code
@@ -233,8 +231,12 @@ sys.stderr = _stderr_capture
             type="button"
             onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => { e.stopPropagation(); handleCopyCode(); }}
-            className="p-1 rounded-lg transition-all"
-            style={{ background: 'var(--ui-control)', color: 'var(--ui-text)' }}
+            className="liquid-pill p-1.5 text-[10px] border transition-all hover:scale-105"
+            style={{
+              background: 'var(--ui-control, rgba(255,255,255,0.08))',
+              borderColor: 'var(--ui-border, rgba(255,255,255,0.2))',
+              color: 'var(--ui-text, #f8fafc)'
+            }}
             title="Copy Code"
           >
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -244,8 +246,12 @@ sys.stderr = _stderr_capture
             onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => { e.stopPropagation(); handleRunCode(); }}
             disabled={isRunning}
-            className="px-2.5 py-1 rounded-xl text-[11px] font-display font-bold flex items-center gap-1 transition-all hover:scale-105"
-            style={{ background: 'var(--ui-primary, #10b981)', color: '#ffffff', border: 'none' }}
+            className="liquid-pill px-3 py-1 text-[11px] font-display font-bold flex items-center gap-1.5 transition-all hover:scale-105 shadow-md"
+            style={{
+              background: 'var(--accent-color, #a855f7)',
+              color: '#ffffff',
+              border: 'none'
+            }}
           >
             {isRunning ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Play className="w-3 h-3 fill-current" />}
             Run
@@ -253,13 +259,13 @@ sys.stderr = _stderr_capture
         </div>
       </div>
 
-      {/* Terminal Console */}
+      {/* Terminal Console Window */}
       <div
-        className="flex-1 flex flex-col justify-between p-2.5 rounded-xl font-mono text-xs overflow-hidden border shadow-inner"
+        className="flex-1 flex flex-col justify-between p-3 rounded-xl font-mono text-xs overflow-hidden border shadow-inner"
         style={{
-          background: 'rgba(0, 0, 0, 0.65)',
+          background: 'var(--ui-control, rgba(0, 0, 0, 0.45))',
           borderColor: 'var(--ui-border, rgba(255, 255, 255, 0.15))',
-          color: '#a7f3d0'
+          color: 'var(--ui-text, #f8fafc)'
         }}
       >
         <div
@@ -267,7 +273,7 @@ sys.stderr = _stderr_capture
           onMouseDown={(e) => e.stopPropagation()}
           className="flex-1 overflow-y-auto min-h-0 pr-1 select-text"
         >
-          <pre className="whitespace-pre-wrap font-mono text-[11px] leading-relaxed">
+          <pre className="whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-emerald-300">
             {output || '# Click Run to execute Python or type below...'}
           </pre>
         </div>
@@ -275,10 +281,10 @@ sys.stderr = _stderr_capture
         {/* Live Python REPL Input */}
         <div
           onMouseDown={(e) => e.stopPropagation()}
-          className="flex items-center gap-2 pt-2 border-t mt-1"
-          style={{ borderColor: 'rgba(255,255,255,0.1)' }}
+          className="flex items-center gap-2 pt-2 border-t mt-1.5"
+          style={{ borderColor: 'var(--ui-border, rgba(255,255,255,0.12))' }}
         >
-          <span className="text-cyan-400 font-bold text-xs select-none">&gt;&gt;&gt;</span>
+          <span className="font-bold text-xs select-none" style={{ color: 'var(--accent-color, #a855f7)' }}>&gt;&gt;&gt;</span>
           <input
             type="text"
             value={consoleInput}
@@ -288,7 +294,7 @@ sys.stderr = _stderr_capture
             placeholder="type python expression & press Enter..."
             className="flex-1 bg-transparent border-0 outline-none text-emerald-300 font-mono text-xs"
           />
-          <Send className="w-3 h-3 opacity-40" />
+          <Send className="w-3 h-3 opacity-40 text-emerald-400" />
         </div>
       </div>
     </div>
