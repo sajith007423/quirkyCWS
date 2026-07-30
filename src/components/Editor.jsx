@@ -4,10 +4,11 @@ import {
   Bold, Italic, Underline, Strikethrough, AlignLeft, AlignCenter, 
   AlignRight, AlignJustify, List, ListOrdered, Palette, Eraser, 
   Type, Download, ChevronDown, Check, FileText, FileSpreadsheet, FileCode,
-  Trash2, Image as ImageIcon, Save, Square, Circle, Triangle, ArrowRight, FolderOpen, Edit3, Globe2, Box, Maximize2, Sparkles
+  Trash2, Image as ImageIcon, Save, Square, Circle, Triangle, ArrowRight, FolderOpen, Edit3, Globe2, Box, Maximize2, Sparkles, BarChart2, PieChart, TrendingUp
 } from 'lucide-react';
 import Pocket3DBox from './Pocket3DBox';
 import PdfBoxViewer from './PdfBoxViewer';
+import ChartBoxViewer from './ChartBoxViewer';
 
 export default function Editor({ activeCharacter, entries, onSaveEntry, editingEntryId, onClearEditingEntry }) {
   const [activeTab, setActiveTab] = useState('journal'); // journal, idea, gratitude, affirmation
@@ -55,6 +56,10 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
     subtitle: '',
     progress: 0
   });
+
+  // Chart JSON editor state
+  const [editingChartId, setEditingChartId] = useState(null);
+  const [chartJsonDraft, setChartJsonDraft] = useState('');
 
   const triggerLoadingSequence = (title, subtitle, onComplete) => {
     setLoadingModal({ visible: true, title, subtitle, progress: 15 });
@@ -543,6 +548,56 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
       pushHistory(next);
       return next;
     });
+  };
+
+  const handleAddChartBox = (chartType = 'bar') => {
+    const defaultContent = {
+      title: `${chartType.toUpperCase()} Performance Data`,
+      chartType: chartType, // 'bar', 'line', 'pie'
+      labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+      values: [45, 80, 95, 125],
+      colors: ['#6366f1', '#06b6d4', '#10b981', '#fbbf24']
+    };
+
+    const newEl = {
+      id: `el-chart-${Date.now()}`,
+      type: 'chart',
+      content: defaultContent,
+      x: 140,
+      y: 140,
+      w: 360,
+      h: 260,
+      rotation: 0
+    };
+
+    setElements(prev => {
+      const next = [...prev, newEl];
+      pushHistory(next);
+      return next;
+    });
+    setActiveElementId(newEl.id);
+  };
+
+  const handleOpenChartEditor = (el) => {
+    setEditingChartId(el.id);
+    const contentData = typeof el.content === 'object' && el.content !== null ? el.content : {};
+    setChartJsonDraft(JSON.stringify(contentData, null, 2));
+  };
+
+  const handleApplyChartJson = () => {
+    if (!editingChartId) return;
+    try {
+      const parsed = JSON.parse(chartJsonDraft);
+      setElements(prev => {
+        const next = prev.map(el => el.id === editingChartId ? { ...el, content: parsed } : el);
+        pushHistory(next);
+        return next;
+      });
+      setEditingChartId(null);
+      setChartJsonDraft('');
+    } catch (err) {
+      alert(`Invalid JSON format: ${err.message}`);
+    }
   };
 
   const getDefaultWebBoxContent = () => ({
@@ -1484,6 +1539,11 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
             isSelected={false}
             onUpdate={(patch) => handleUpdate3DBox(el.id, patch)}
           />
+        ) : el.type === 'chart' ? (
+          <ChartBoxViewer
+            element={el}
+            isSelected={false}
+          />
         ) : (
           <div className="spatial-shape-container">
             <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style={{ pointerEvents: 'none' }}>
@@ -1790,6 +1850,12 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
                           element={el}
                           isSelected={isSelected}
                           onUpdate={(patch) => handleUpdate3DBox(el.id, patch)}
+                        />
+                      ) : el.type === 'chart' ? (
+                        <ChartBoxViewer
+                          element={el}
+                          isSelected={isSelected}
+                          onEditData={() => handleOpenChartEditor(el)}
                         />
                       ) : (
                         <div 
@@ -2197,6 +2263,9 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
               <button type="button" onClick={handleAddWebBox} style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '7px', borderRadius: '9px', background: '#0f766e', color: '#fff', fontSize: '10px', fontWeight: 600, cursor: 'pointer', border: 'none' }}><Globe2 style={{ width: '11px', height: '11px' }} /> Add Web Box</button>
               <button type="button" onClick={handleAdd3DBox} style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '7px', borderRadius: '9px', background: '#7c3aed', color: '#fff', fontSize: '10px', fontWeight: 600, cursor: 'pointer', border: 'none' }}><Box style={{ width: '11px', height: '11px' }} /> Add 3D Box</button>
               <button type="button" onClick={handleAddPdfBox} style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '7px', borderRadius: '9px', background: '#dc2626', color: '#fff', fontSize: '10px', fontWeight: 600, cursor: 'pointer', border: 'none' }}><FileText style={{ width: '11px', height: '11px' }} /> Add PDF Box</button>
+              <button type="button" onClick={() => handleAddChartBox('bar')} style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '7px', borderRadius: '9px', background: '#0284c7', color: '#fff', fontSize: '10px', fontWeight: 600, cursor: 'pointer', border: 'none' }}><BarChart2 style={{ width: '11px', height: '11px' }} /> Add Bar Chart</button>
+              <button type="button" onClick={() => handleAddChartBox('line')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '7px', borderRadius: '9px', background: '#0891b2', color: '#fff', fontSize: '10px', fontWeight: 600, cursor: 'pointer', border: 'none' }}><TrendingUp style={{ width: '11px', height: '11px' }} /> Line Chart</button>
+              <button type="button" onClick={() => handleAddChartBox('pie')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '7px', borderRadius: '9px', background: '#d97706', color: '#fff', fontSize: '10px', fontWeight: 600, cursor: 'pointer', border: 'none' }}><PieChart style={{ width: '11px', height: '11px' }} /> Pie Chart</button>
             </div>
             <div style={{ background: '#f1f5f9', padding: '7px', borderRadius: '9px', border: '1px solid #e2e8f0' }}>
               <span style={{ fontSize: '9px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', display: 'block', marginBottom: '5px' }}>Shapes</span>
@@ -2344,6 +2413,48 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
               </button>
               <button type="button" onClick={handleApplyWebBoxContent}>
                 Apply to Web Box
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Chart JSON Editor Modal */}
+      {editingChartId && (
+        <div className="webbox-editor-overlay">
+          <div className="webbox-editor-card" style={{ maxWidth: '520px' }}>
+            <div className="webbox-editor-header">
+              <div>
+                <h3>Edit Chart Data (JSON)</h3>
+                <p>Modify chartType ('bar', 'line', 'pie'), title, labels, values, or colors.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => { setEditingChartId(null); setChartJsonDraft(''); }}
+                className="webbox-editor-close"
+                title="Close"
+              >
+                <X style={{ width: '16px', height: '16px' }} />
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '16px' }}>
+              <label style={{ fontSize: '11px', color: '#94a3b8', fontFamily: 'monospace' }}>JSON Configuration:</label>
+              <textarea
+                value={chartJsonDraft}
+                onChange={(e) => setChartJsonDraft(e.target.value)}
+                spellCheck={false}
+                rows={12}
+                style={{ width: '100%', fontFamily: 'monospace', fontSize: '11px', background: '#0f172a', color: '#38bdf8', padding: '12px', borderRadius: '8px', border: '1px solid #334155', outline: 'none' }}
+              />
+            </div>
+
+            <div className="webbox-editor-actions">
+              <button type="button" onClick={() => { setEditingChartId(null); setChartJsonDraft(''); }}>
+                Cancel
+              </button>
+              <button type="button" onClick={handleApplyChartJson}>
+                Apply Chart Data
               </button>
             </div>
           </div>
