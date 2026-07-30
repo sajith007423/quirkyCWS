@@ -1899,22 +1899,15 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
                           onEditData={() => handleOpenChartEditor(el)}
                         />
                       ) : el.type === 'codebox' ? (
-                        <div
-                          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'hidden' }}
-                          onMouseDown={(e) => {
-                            // only drag from top 36px bar inside CodeBoxViewer
-                            if (e.target.closest('.codebox-drag-handle')) handleDragStart(e, el);
+                        <CodeBoxViewer
+                          element={el}
+                          isSelected={isSelected}
+                          onDragStart={(e) => handleDragStart(e, el)}
+                          onOpenEditor={() => setEditingCodeBoxId(el.id)}
+                          onUpdateContent={(updatedContent) => {
+                            setElements(prev => prev.map(item => item.id === el.id ? { ...item, content: updatedContent } : item));
                           }}
-                        >
-                          <CodeBoxViewer
-                            element={el}
-                            isSelected={isSelected}
-                            onOpenEditor={() => setEditingCodeBoxId(el.id)}
-                            onUpdateContent={(updatedContent) => {
-                              setElements(prev => prev.map(item => item.id === el.id ? { ...item, content: updatedContent } : item));
-                            }}
-                          />
-                        </div>
+                        />
                       ) : (
                         <div 
                           className="spatial-shape-container"

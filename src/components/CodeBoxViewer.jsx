@@ -37,7 +37,7 @@ function loadPyodide() {
   });
 }
 
-export default function CodeBoxViewer({ element, isSelected, onUpdateContent, onOpenEditor }) {
+export default function CodeBoxViewer({ element, isSelected, onUpdateContent, onOpenEditor, onDragStart }) {
   const codeContent = typeof element.content === 'object' && element.content !== null
     ? element.content
     : {
@@ -178,8 +178,8 @@ sys.stderr = _stderr_capture
     <div
       className="spatial-codebox-container"
       style={{
-        position: 'absolute',
-        inset: 0,
+        width: '100%',
+        height: '100%',
         display: 'flex',
         flexDirection: 'column',
         borderRadius: '14px',
@@ -194,6 +194,7 @@ sys.stderr = _stderr_capture
       {/* Drag Handle Header */}
       <div
         className="codebox-drag-handle flex items-center justify-between border-b pb-2 mb-2"
+        onMouseDown={(e) => { if (onDragStart) onDragStart(e); }}
         style={{
           borderColor: 'var(--ui-border, rgba(255,255,255,0.15))',
           cursor: 'move',
