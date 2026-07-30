@@ -7,6 +7,7 @@ import {
   Trash2, Image as ImageIcon, Save, Square, Circle, Triangle, ArrowRight, FolderOpen, Edit3, Globe2, Box, Maximize2, Sparkles
 } from 'lucide-react';
 import Pocket3DBox from './Pocket3DBox';
+import PdfBoxViewer from './PdfBoxViewer';
 
 export default function Editor({ activeCharacter, entries, onSaveEntry, editingEntryId, onClearEditingEntry }) {
   const [activeTab, setActiveTab] = useState('journal'); // journal, idea, gratitude, affirmation
@@ -1305,6 +1306,15 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
     });
   };
 
+  const handleTotalPagesKnown = (id, totalPages) => {
+    setElements(prev => prev.map(el => {
+      if (el.id === id && el.totalPages !== totalPages) {
+        return { ...el, totalPages };
+      }
+      return el;
+    }));
+  };
+
   const handleSaveFile = (e) => {
     if (e) e.preventDefault();
     handleSubmit(e || { preventDefault: () => {} });
@@ -1494,18 +1504,13 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
                 Next ›
               </button>
             </div>
-            <object
-              key={`pdfshow-${el.id}-p${el.currentPage || 1}`}
-              data={`${getPdfViewUrl(el.url)}#page=${el.currentPage || 1}&toolbar=0&navpanes=0`}
-              type="application/pdf"
-              className="spatial-pdfbox-frame"
-            >
-              <iframe
-                title={el.title || 'PDF View'}
-                src={`${getPdfViewUrl(el.url)}#page=${el.currentPage || 1}&toolbar=0&navpanes=0`}
-                className="spatial-pdfbox-frame"
-              />
-            </object>
+            <PdfBoxViewer
+              url={getPdfViewUrl(el.url)}
+              currentPage={el.currentPage || 1}
+              width={el.w}
+              height={el.h}
+              onTotalPagesKnown={(total) => handleTotalPagesKnown(el.id, total)}
+            />
           </div>
         ) : el.type === 'box3d' ? (
           <Pocket3DBox
@@ -1695,13 +1700,16 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
                                 className="pdfbox-page-input"
                                 value={el.currentPage || 1}
                                 min={1}
+                                max={el.totalPages || 1}
                                 onClick={(e) => e.stopPropagation()}
                                 onChange={(e) => handlePdfJumpPage(el.id, e.target.value)}
                                 title="Jump to Page Number"
                               />
+                              <span className="pdfbox-page-total">/ {el.totalPages || 1}</span>
                               <button
                                 type="button"
                                 className="pdfbox-page-btn"
+                                disabled={(el.currentPage || 1) >= (el.totalPages || 1)}
                                 onClick={(e) => { e.stopPropagation(); handlePdfPageChange(el.id, 1); }}
                                 title="Next Page"
                               >
@@ -1803,18 +1811,13 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
                               title="Select or drag PDF Box"
                             />
                           )}
-                          <object
-                            key={`pdf-${el.id}-p${el.currentPage || 1}`}
-                            data={`${getPdfViewUrl(el.url)}#page=${el.currentPage || 1}&toolbar=0&navpanes=0`}
-                            type="application/pdf"
-                            className="spatial-pdfbox-frame"
-                          >
-                            <iframe
-                              title={el.title || 'PDF View'}
-                              src={`${getPdfViewUrl(el.url)}#page=${el.currentPage || 1}&toolbar=0&navpanes=0`}
-                              className="spatial-pdfbox-frame"
-                            />
-                          </object>
+                          <PdfBoxViewer
+                            url={getPdfViewUrl(el.url)}
+                            currentPage={el.currentPage || 1}
+                            width={el.w}
+                            height={el.h}
+                            onTotalPagesKnown={(total) => handleTotalPagesKnown(el.id, total)}
+                          />
                         </div>
                       ) : el.type === 'box3d' ? (
                         <Pocket3DBox

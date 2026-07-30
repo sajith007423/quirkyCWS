@@ -2048,6 +2048,85 @@ body {
   overflow: hidden !important;
   background: #0f172a !important;
   border-radius: 0 0 12px 12px !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.spatial-pdfbox-container::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* ── Single-Page PDF Canvas Styles ── */
+.pdfbox-canvas-container {
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  position: relative !important;
+  background: #ffffff !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.pdfbox-canvas-container::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.pdfbox-canvas-element {
+  max-width: 100% !important;
+  max-height: 100% !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+  display: block !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+}
+
+.pdfbox-canvas-loading {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(4px) !important;
+  color: #6366f1 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  z-index: 10 !important;
+}
+
+.pdfbox-spinner {
+  width: 18px !important;
+  height: 18px !important;
+  border: 2px solid rgba(99, 102, 241, 0.2) !important;
+  border-top-color: #6366f1 !important;
+  border-radius: 50% !important;
+  animation: pdfbox-spin 0.6s linear infinite !important;
+}
+
+@keyframes pdfbox-spin {
+  to { transform: rotate(360deg); }
+}
+
+.pdfbox-page-total {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  color: #64748b !important;
+}
+
+.theme-dark .pdfbox-page-total,
+.theme-crimson .pdfbox-page-total,
+.theme-amethyst .pdfbox-page-total {
+  color: #94a3b8 !important;
 }
 
 .spatial-pdfbox-frame {
