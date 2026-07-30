@@ -55,11 +55,11 @@ export default function CodeBoxEditorModal({ initialContent, onApply, onClose })
   const [isRunning, setIsRunning] = useState(false);
   const [pyStatus, setPyStatus] = useState('idle');
 
-  const consoleEndRef = useRef(null);
+  const consoleContainerRef = useRef(null);
 
   useEffect(() => {
-    if (consoleEndRef.current) {
-      consoleEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    if (consoleContainerRef.current && output) {
+      consoleContainerRef.current.scrollTop = consoleContainerRef.current.scrollHeight;
     }
   }, [output]);
 
@@ -243,11 +243,10 @@ sys.stderr = _stderr_capture
               }}
             >
               {/* Scrollable Console Output */}
-              <div className="flex-1 overflow-y-auto min-h-0 pr-1 select-text">
+              <div ref={consoleContainerRef} className="flex-1 overflow-y-auto min-h-0 pr-1 select-text">
                 <pre className="whitespace-pre-wrap font-mono text-[11px] leading-relaxed">
                   {output || '# Terminal ready. Click "Run Code" to execute script.'}
                 </pre>
-                <div ref={consoleEndRef} />
               </div>
 
               {/* Python REPL Input Line */}

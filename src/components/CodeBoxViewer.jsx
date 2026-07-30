@@ -52,7 +52,7 @@ export default function CodeBoxViewer({ element, isSelected, onUpdateContent, on
   const [isRunning, setIsRunning] = useState(false);
   const [pyStatus, setPyStatus] = useState('idle'); // idle | loading | ready | error
 
-  const consoleEndRef = useRef(null);
+  const consoleContainerRef = useRef(null);
 
   useEffect(() => {
     if (typeof element.content === 'object' && element.content !== null) {
@@ -61,9 +61,10 @@ export default function CodeBoxViewer({ element, isSelected, onUpdateContent, on
     }
   }, [element.content]);
 
+  // Scroll inner terminal console without firing window scrollIntoView
   useEffect(() => {
-    if (consoleEndRef.current) {
-      consoleEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    if (consoleContainerRef.current && output) {
+      consoleContainerRef.current.scrollTop = consoleContainerRef.current.scrollHeight;
     }
   }, [output]);
 
@@ -212,10 +213,11 @@ sys.stderr = _stderr_capture
           )}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5" onMouseDown={(e) => e.stopPropagation()}>
           {onOpenEditor && (
             <button
               type="button"
+              onMouseDown={(e) => e.stopPropagation()}
               onClick={(e) => { e.stopPropagation(); onOpenEditor(); }}
               className="text-[10px] font-display font-semibold px-2 py-0.5 rounded-lg border transition-all hover:scale-105"
               style={{
@@ -229,7 +231,8 @@ sys.stderr = _stderr_capture
           )}
           <button
             type="button"
-            onClick={handleCopyCode}
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => { e.stopPropagation(); handleCopyCode(); }}
             className="p-1 rounded-lg transition-all"
             style={{ background: 'var(--ui-control)', color: 'var(--ui-text)' }}
             title="Copy Code"
@@ -238,7 +241,8 @@ sys.stderr = _stderr_capture
           </button>
           <button
             type="button"
-            onClick={handleRunCode}
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => { e.stopPropagation(); handleRunCode(); }}
             disabled={isRunning}
             className="px-2.5 py-1 rounded-xl text-[11px] font-display font-bold flex items-center gap-1 transition-all hover:scale-105"
             style={{ background: 'var(--ui-primary, #10b981)', color: '#ffffff', border: 'none' }}
@@ -249,7 +253,7 @@ sys.stderr = _stderr_capture
         </div>
       </div>
 
-      {/* Scrollable Terminal Console */}
+      {/* Terminal Console */}
       <div
         className="flex-1 flex flex-col justify-between p-2.5 rounded-xl font-mono text-xs overflow-hidden border shadow-inner"
         style={{
@@ -258,15 +262,19 @@ sys.stderr = _stderr_capture
           color: '#a7f3d0'
         }}
       >
-        <div className="flex-1 overflow-y-auto min-h-0 pr-1 select-text">
+        <div
+          ref={consoleContainerRef}
+          onMouseDown={(e) => e.stopPropagation()}
+          className="flex-1 overflow-y-auto min-h-0 pr-1 select-text"
+        >
           <pre className="whitespace-pre-wrap font-mono text-[11px] leading-relaxed">
             {output || '# Click Run to execute Python or type below...'}
           </pre>
-          <div ref={consoleEndRef} />
         </div>
 
         {/* Live Python REPL Input */}
         <div
+          onMouseDown={(e) => e.stopPropagation()}
           className="flex items-center gap-2 pt-2 border-t mt-1"
           style={{ borderColor: 'rgba(255,255,255,0.1)' }}
         >
@@ -276,6 +284,7 @@ sys.stderr = _stderr_capture
             value={consoleInput}
             onChange={(e) => setConsoleInput(e.target.value)}
             onKeyDown={handleConsoleInputSubmit}
+            onMouseDown={(e) => e.stopPropagation()}
             placeholder="type python expression & press Enter..."
             className="flex-1 bg-transparent border-0 outline-none text-emerald-300 font-mono text-xs"
           />
