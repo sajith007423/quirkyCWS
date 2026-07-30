@@ -9,11 +9,13 @@ import {
 import { Video as VideoIcon, Music as MusicIcon } from 'lucide-react';
 import Pocket3DBox from './Pocket3DBox';
 import ChartBoxViewer from './ChartBoxViewer';
+import ChartEditorModal from './ChartEditorModal';
 import CodeBoxViewer from './CodeBoxViewer';
 import CodeBoxEditorModal from './CodeBoxEditorModal';
 import ChronoBoxViewer from './ChronoBoxViewer';
 import VideoBoxViewer from './VideoBoxViewer';
 import AudioBoxViewer from './AudioBoxViewer';
+import PdfBoxViewer from './PdfBoxViewer';
 
 export default function Editor({ activeWorkspace, activeCharacter, entries, onSaveEntry, editingEntryId, onClearEditingEntry }) {
   const currentWorkspace = activeWorkspace || activeCharacter;
