@@ -1613,11 +1613,16 @@ body {
   content: none !important;
 }
 
-/* Image & Shape elements: transparent card — no white box background */
+/* Text, Image & Shape elements: 100% transparent background — no unwanted card box background */
+.spatial-element-text,
 .spatial-element-image,
 .spatial-element-shape,
-.spatial-element-webbox,
-.spatial-element-3dbox {
+.spatial-element-text.spatial-element-selected,
+.spatial-element-image.spatial-element-selected,
+.spatial-element-shape.spatial-element-selected,
+.spatial-element-text.spatial-element-naked,
+.spatial-element-image.spatial-element-naked,
+.spatial-element-shape.spatial-element-naked {
   background: transparent !important;
   box-shadow: none !important;
   overflow: visible !important;
@@ -1631,6 +1636,12 @@ body {
   box-shadow: 0 0 0 1px var(--accent-color), 0 8px 24px rgba(99,102,241,0.12) !important;
 }
 
+.spatial-element-text.spatial-element-selected {
+  border-color: var(--accent-color) !important;
+  box-shadow: none !important;
+}
+
+.spatial-element-text.spatial-element-naked,
 .spatial-element-image.spatial-element-naked,
 .spatial-element-shape.spatial-element-naked,
 .spatial-element-webbox.spatial-element-naked,
