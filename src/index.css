@@ -4257,11 +4257,11 @@ select:focus,
     radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0) !important;
 }
 
-.theme-dark .spatial-element,
+.theme-dark .spatial-element:not(.spatial-element-naked):not(.canvas-show-element),
 .theme-dark .spatial-webbox-container,
-.theme-crimson .spatial-element,
+.theme-crimson .spatial-element:not(.spatial-element-naked):not(.canvas-show-element),
 .theme-crimson .spatial-webbox-container,
-.theme-amethyst .spatial-element,
+.theme-amethyst .spatial-element:not(.spatial-element-naked):not(.canvas-show-element),
 .theme-amethyst .spatial-webbox-container {
   background: var(--ui-surface) !important;
   border-color: var(--ui-border) !important;
@@ -4706,4 +4706,44 @@ select:focus,
     width: 100% !important;
     justify-content: center !important;
   }
+}
+
+/* MASTER CANVAS SHOW & NAKED TEXTBOX TRANSPARENCY OVERRIDES */
+.spatial-element-naked,
+.canvas-show-element,
+.canvas-show-element-text,
+.canvas-show-board .canvas-show-element,
+.canvas-show-board .spatial-element,
+.theme-dark .spatial-element-naked,
+.theme-dark .canvas-show-element,
+.theme-crimson .spatial-element-naked,
+.theme-crimson .canvas-show-element,
+.theme-amethyst .spatial-element-naked,
+.theme-amethyst .canvas-show-element,
+.theme-light .spatial-element-naked,
+.theme-light .canvas-show-element {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.spatial-textbox,
+.canvas-show-textbox,
+.canvas-show-textbox *,
+.canvas-show-element .spatial-textbox,
+.theme-dark .spatial-textbox,
+.theme-crimson .spatial-textbox,
+.theme-amethyst .spatial-textbox,
+.theme-light .spatial-textbox,
+.theme-dark .canvas-show-textbox,
+.theme-crimson .canvas-show-textbox,
+.theme-amethyst .canvas-show-textbox,
+.theme-light .canvas-show-textbox {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }

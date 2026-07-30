@@ -1472,7 +1472,7 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
     return (
       <div
         key={`show-${el.id}`}
-        className={`spatial-element spatial-element-naked canvas-show-element ${el.type === 'image' ? 'spatial-element-image' : ''} ${el.type === 'shape' ? 'spatial-element-shape' : ''} ${el.type === 'webbox' ? 'spatial-element-webbox' : ''} ${el.type === 'box3d' ? 'spatial-element-3dbox' : ''}`}
+        className={`canvas-show-element ${el.type === 'text' ? 'canvas-show-element-text' : 'spatial-element'} ${el.type === 'image' ? 'spatial-element-image' : ''} ${el.type === 'shape' ? 'spatial-element-shape' : ''} ${el.type === 'webbox' ? 'spatial-element-webbox' : ''} ${el.type === 'box3d' ? 'spatial-element-3dbox' : ''}`}
         style={{
           left: `${finalX}px`,
           top: `${finalY}px`,
@@ -1480,6 +1480,7 @@ export default function Editor({ activeCharacter, entries, onSaveEntry, editingE
           height: `${el.h}px`,
           transform: `rotate(${el.rotation || 0}deg)`,
           background: 'transparent',
+          backgroundColor: 'transparent',
           border: 'none',
           boxShadow: 'none'
         }}
