@@ -10,8 +10,6 @@ import { Video as VideoIcon, Music as MusicIcon } from 'lucide-react';
 import Pocket3DBox from './Pocket3DBox';
 import ChartBoxViewer from './ChartBoxViewer';
 import ChartEditorModal from './ChartEditorModal';
-import CodeBoxViewer from './CodeBoxViewer';
-import CodeBoxEditorModal from './CodeBoxEditorModal';
 import ChronoBoxViewer from './ChronoBoxViewer';
 import VideoBoxViewer from './VideoBoxViewer';
 import AudioBoxViewer from './AudioBoxViewer';
@@ -68,9 +66,6 @@ export default function Editor({ activeWorkspace, activeCharacter, entries, onSa
   // Chart JSON editor state
   const [editingChartId, setEditingChartId] = useState(null);
   const [chartJsonDraft, setChartJsonDraft] = useState('');
-
-  // Code Box modal editor state
-  const [editingCodeBoxId, setEditingCodeBoxId] = useState(null);
 
   const triggerLoadingSequence = (title, subtitle, onComplete) => {
     setLoadingModal({ visible: true, title, subtitle, progress: 15 });
@@ -581,28 +576,6 @@ export default function Editor({ activeWorkspace, activeCharacter, entries, onSa
       rotation: 0
     };
 
-    setElements(prev => {
-      const next = [...prev, newEl];
-      pushHistory(next);
-      return next;
-    });
-    setActiveElementId(newEl.id);
-  };
-
-  const handleAddCodeBox = () => {
-    const newEl = {
-      id: `el-code-${Date.now()}`,
-      type: 'codebox',
-      content: {
-        code: '# Python 3 Live Playground\nnumbers = [10, 25, 45, 80]\ntotal = sum(numbers)\nprint("Numbers:", numbers)\nprint("Total:", total)',
-        output: ''
-      },
-      x: 150,
-      y: 150,
-      w: 380,
-      h: 280,
-      rotation: 0
-    };
     setElements(prev => {
       const next = [...prev, newEl];
       pushHistory(next);
@@ -1659,11 +1632,6 @@ export default function Editor({ activeWorkspace, activeCharacter, entries, onSa
             element={el}
             isSelected={false}
           />
-        ) : el.type === 'codebox' ? (
-          <CodeBoxViewer
-            element={el}
-            isSelected={false}
-          />
         ) : el.type === 'chronobox' ? (
           <ChronoBoxViewer
             element={el}
@@ -1811,11 +1779,9 @@ export default function Editor({ activeWorkspace, activeCharacter, entries, onSa
                     <div
                       key={el.id}
                       id={el.id}
-                      className={el.type === 'codebox'
-                        ? 'spatial-element-codebox'
-                        : el.type === 'chronobox'
-                          ? 'spatial-element-chronobox'
-                          : `spatial-element ${el.type === 'text' ? 'spatial-element-text' : ''} ${isSelected ? 'spatial-element-selected' : 'spatial-element-naked'} ${el.type === 'image' ? 'spatial-element-image' : ''} ${el.type === 'shape' ? 'spatial-element-shape' : ''} ${el.type === 'webbox' ? 'spatial-element-webbox' : ''} ${el.type === 'box3d' ? 'spatial-element-3dbox' : ''} ${el.type === 'pdfbox' ? 'spatial-element-pdfbox' : ''}`
+                      className={el.type === 'chronobox'
+                        ? 'spatial-element-chronobox'
+                        : `spatial-element ${el.type === 'text' ? 'spatial-element-text' : ''} ${isSelected ? 'spatial-element-selected' : 'spatial-element-naked'} ${el.type === 'image' ? 'spatial-element-image' : ''} ${el.type === 'shape' ? 'spatial-element-shape' : ''} ${el.type === 'webbox' ? 'spatial-element-webbox' : ''} ${el.type === 'box3d' ? 'spatial-element-3dbox' : ''} ${el.type === 'pdfbox' ? 'spatial-element-pdfbox' : ''}`
                       }
                       style={{
                         position: 'absolute',
@@ -1826,7 +1792,7 @@ export default function Editor({ activeWorkspace, activeCharacter, entries, onSa
                         transform: `rotate(${el.rotation || 0}deg)`,
                         transformOrigin: 'center center',
                         boxSizing: 'border-box',
-                        ...(el.type === 'codebox' || el.type === 'chronobox' ? {} : {
+                        ...(el.type === 'chronobox' ? {} : {
                           background: (isSelected && el.type === 'webbox') ? undefined : 'transparent',
                           border: isSelected ? undefined : 'none',
                           boxShadow: isSelected ? undefined : 'none'
@@ -1838,8 +1804,8 @@ export default function Editor({ activeWorkspace, activeCharacter, entries, onSa
                       }}
                       onContextMenu={(e) => handleElementContextMenu(e, el.id)}
                     >
-                      {/* Drag handle header — NOT rendered for codebox/chronobox */}
-                      {el.type !== 'codebox' && el.type !== 'chronobox' && (
+                      {/* Drag handle header — NOT rendered for chronobox */}
+                      {el.type !== 'chronobox' && (
                       <div 
                         className="spatial-element-header"
                         onMouseDown={(e) => handleDragStart(e, el)}
@@ -2004,16 +1970,6 @@ export default function Editor({ activeWorkspace, activeCharacter, entries, onSa
                           element={el}
                           isSelected={isSelected}
                           onEditData={() => handleOpenChartEditor(el)}
-                        />
-                      ) : el.type === 'codebox' ? (
-                        <CodeBoxViewer
-                          element={el}
-                          isSelected={isSelected}
-                          onDragStart={(e) => handleDragStart(e, el)}
-                          onOpenEditor={() => setEditingCodeBoxId(el.id)}
-                          onUpdateContent={(updatedContent) => {
-                            setElements(prev => prev.map(item => item.id === el.id ? { ...item, content: updatedContent } : item));
-                          }}
                         />
                       ) : el.type === 'chronobox' ? (
                         <ChronoBoxViewer
@@ -2449,7 +2405,6 @@ export default function Editor({ activeWorkspace, activeCharacter, entries, onSa
               <button type="button" onClick={handleAdd3DBox} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><Box style={{ width: '11px', height: '11px' }} /> Add 3D Box</button>
               <button type="button" onClick={handleAddPdfBox} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><FileText style={{ width: '11px', height: '11px' }} /> Add PDF Box</button>
               <button type="button" onClick={() => handleAddChartBox('bar')} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><BarChart2 style={{ width: '11px', height: '11px' }} /> Add Chart</button>
-              <button type="button" onClick={handleAddCodeBox} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><Code2 style={{ width: '11px', height: '11px' }} /> Add Code Box</button>
               <button type="button" onClick={handleAddChronoBox} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><Clock style={{ width: '11px', height: '11px' }} /> Add Chrono Box</button>
               <button type="button" onClick={handleAddVideoBox} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><VideoIcon style={{ width: '11px', height: '11px' }} /> Add Video Box</button>
               <button type="button" onClick={handleAddAudioBox} className="canvas-element-btn" style={{ gridColumn: '1 / -1' }}><MusicIcon style={{ width: '11px', height: '11px' }} /> Add Audio Box</button>
@@ -2619,22 +2574,6 @@ export default function Editor({ activeWorkspace, activeCharacter, entries, onSa
             setEditingChartId(null);
           }}
           onClose={() => setEditingChartId(null)}
-        />
-      )}
-
-      {/* Code Box Editor Modal */}
-      {editingCodeBoxId && (
-        <CodeBoxEditorModal
-          initialContent={elements.find(el => el.id === editingCodeBoxId)?.content}
-          onApply={(updatedContent) => {
-            setElements(prev => {
-              const next = prev.map(el => el.id === editingCodeBoxId ? { ...el, content: updatedContent } : el);
-              pushHistory(next);
-              return next;
-            });
-            setEditingCodeBoxId(null);
-          }}
-          onClose={() => setEditingCodeBoxId(null)}
         />
       )}
 
